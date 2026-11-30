@@ -1,0 +1,121 @@
+from django.contrib.auth import get_user_model
+from django.core.validators import MinLengthValidator, MinValueValidator, RegexValidator, MaxLengthValidator, \
+    FileExtensionValidator
+from django.db import models
+from django.db.models import CheckConstraint, Q, ManyToManyField
+from django.urls import reverse
+
+from core.validators import validate_year, validate_file_size
+
+UserModel = get_user_model()
+
+
+# Create your models here.
+class Listing(models.Model):
+    class ConditionChoices(models.TextChoices):
+        """Based on the goldmine grading scale"""
+        MINT = "M", "Mint (M)"
+        NEAR_MINT = "NM", "Near Mint (NM)"
+        VERY_GOOD_PLUS = "VG+", "Very Good Plus (VG+)"
+        VERY_GOOD = "VG", "Very Good (VG)"
+        GOOD = "G", "Good (G)"
+        FAIR = "F", "Fair (F)"
+        POOR = "P", "Poor (P)"
+
+    class StatusChoices(models.TextChoices):
+        ACTIVE = "A", "Active"
+        SOLD = "S", "Sold"
+        HIDDEN = "H", "Hidden"
+
+    title = models.CharField(
+        max_length=150,
+        validators=[MinLengthValidator(2)],
+    )
+    release_year = models.PositiveSmallIntegerField(
+        validators=[validate_year],
+    )
+    catalogue_number = models.CharField(
+        max_length=50,
+        validators=[RegexValidator(r"^[\da-zA-Z\.\/\-]{1,}$")],
+        blank=True,
+    )
+    pressing_country = models.CharField(
+        max_length=50,
+        blank=True,
+    )
+    media_condition = models.CharField(
+        max_length=3,
+        choices=ConditionChoices.choices
+    )
+    sleeve_condition = models.CharField(
+        max_length=3,
+        choices=ConditionChoices.choices
+    )
+    price = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)],
+    )
+    description = models.TextField(
+        blank=True,
+        validators=[MaxLengthValidator(2000)],
+    )
+    cover = models.ImageField(
+        upload_to="covers/",
+        validators=[
+            FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp"]),
+            validate_file_size,
+        ],
+    )
+    status = models.CharField(
+        max_length=10,
+        choices=StatusChoices.choices,
+        default=StatusChoices.ACTIVE,
+        db_index=True
+    )
+
+    seller = models.ForeignKey(
+        UserModel,
+        on_delete=models.CASCADE,
+        related_name="listings",
+    )
+    artist = models.ForeignKey(
+        "catalog.Artist",
+        on_delete=models.PROTECT,
+        related_name="listings",
+    )
+    label = models.ForeignKey(
+        "catalog.Label",
+        on_delete=models.SET_NULL,
+        related_name="listings",
+        null=True,
+        blank=True,
+    )
+    genres = ManyToManyField(
+        "catalog.Genre",
+        related_name="listings",
+    )
+    favourited_by = ManyToManyField(
+        UserModel,
+        related_name="favourite_listings",
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True,)
+    updated_at = models.DateTimeField(auto_now=True,)
+
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            CheckConstraint(condition=Q(price__gt=0), name="listing_price_positive"),
+        ]
+        indexes = [
+            models.Index(fields=["status", "-created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.artist.name}-{self.title}"
+
+    def get_absolute_url(self):
+        return reverse("listings:detail", args=[self.id])

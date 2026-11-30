@@ -34,6 +34,11 @@ CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 # Application definition
 PROJECT_APPS = [
     'accounts',
+    'core',
+    'listings',
+    'inquiries',
+    'catalog',
+    'api'
 ]
 
 INSTALLED_APPS = [
