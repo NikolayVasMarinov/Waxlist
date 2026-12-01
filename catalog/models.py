@@ -1,11 +1,10 @@
-from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.text import slugify
 
 from core.validators import validate_slug
+from waxlist import settings
 
-UserModel = get_user_model()
+UserModel = settings.AUTH_USER_MODEL
 
 # Create your models here.
 class Artist(models.Model):
@@ -26,7 +25,7 @@ class Artist(models.Model):
     )
     created_by = models.ForeignKey(
         UserModel,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="artists",
     )
 

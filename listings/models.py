@@ -1,4 +1,5 @@
-from django.contrib.auth import get_user_model
+from decimal import Decimal
+
 from django.core.validators import MinLengthValidator, MinValueValidator, RegexValidator, MaxLengthValidator, \
     FileExtensionValidator
 from django.db import models
@@ -6,8 +7,9 @@ from django.db.models import CheckConstraint, Q, ManyToManyField
 from django.urls import reverse
 
 from core.validators import validate_year, validate_file_size
+from waxlist import settings
 
-UserModel = get_user_model()
+UserModel = settings.AUTH_USER_MODEL
 
 
 # Create your models here.
@@ -30,13 +32,20 @@ class Listing(models.Model):
     title = models.CharField(
         max_length=150,
         validators=[MinLengthValidator(2)],
+        error_messages={
+            "min_length": "Title must be at least 2 characters long",
+        }
     )
     release_year = models.PositiveSmallIntegerField(
         validators=[validate_year],
     )
     catalogue_number = models.CharField(
         max_length=50,
-        validators=[RegexValidator(r"^[\da-zA-Z\.\/\-]{1,}$")],
+        validators=[RegexValidator(r"^[\da-zA-Z\.\/\- ]{1,}$")],
+        error_messages={
+            "invalid": "Catalogue number must contain only "
+                       "alphanumeric characters, periods, slashes, hyphens, and spaces",
+        },
         blank=True,
     )
     pressing_country = models.CharField(
@@ -54,7 +63,7 @@ class Listing(models.Model):
     price = models.DecimalField(
         max_digits=8,
         decimal_places=2,
-        validators=[MinValueValidator(0.01)],
+        validators=[MinValueValidator(Decimal("0.01"))],
     )
     description = models.TextField(
         blank=True,
@@ -63,7 +72,10 @@ class Listing(models.Model):
     cover = models.ImageField(
         upload_to="covers/",
         validators=[
-            FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp"]),
+            FileExtensionValidator(
+                allowed_extensions=["jpg", "jpeg", "png", "webp"],
+                message="Cover image must have a JPG, JPEG, PNG, or WEBP extension",
+            ),
             validate_file_size,
         ],
     )

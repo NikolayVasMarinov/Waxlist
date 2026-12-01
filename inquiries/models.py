@@ -1,13 +1,17 @@
-from django.contrib.auth import get_user_model
 from django.core.validators import MaxLengthValidator
 from django.db import models
 
-UserModel = get_user_model()
+from waxlist import settings
+
+UserModel = settings.AUTH_USER_MODEL
 
 # Create your models here.
 class Inquiry(models.Model):
     message = models.TextField(
-        validators=[MaxLengthValidator(250)]
+        validators=[MaxLengthValidator(250)],
+        error_messages={
+            "max_length": "Message must be at most 250 characters long",
+        }
     )
     is_read = models.BooleanField(default=False)
 
