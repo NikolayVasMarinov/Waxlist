@@ -1,14 +1,14 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect
-from django.urls import reverse_lazy
+from django.urls import reverse_lazy, reverse
 from django.views import View
-from django.views.generic import CreateView
+from django.views.generic import CreateView, UpdateView, DetailView
 
-from accounts.forms import AppUserCreationForm
+from accounts.forms import AppUserCreationForm, AppUserChangeForm
 
 UserModel = get_user_model()
 
@@ -58,4 +58,29 @@ class BecomeASellerView(LoginRequiredMixin, View):
             messages.success(request, "You're now a Waxlist seller. Happy listing!")
 
         return redirect("core:home")
+
+class ProfileDetailView(LoginRequiredMixin, DetailView):
+    model = UserModel
+    template_name = "accounts/profile.html"
+    context_object_name = "profile"
+    slug_field = "username"
+    slug_url_kwarg = "username"
+
+class EditProfileView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    model = UserModel
+    form_class = AppUserChangeForm
+    template_name = "accounts/edit_profile.html"
+    success_url = reverse_lazy("accounts:detail")
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+    def get_success_url(self):
+        return reverse(
+            "accounts:detail",
+            kwargs={"username": self.request.user.username}
+        )
+
+    def test_func(self):
+        return self.request.user == self.get_object()
 

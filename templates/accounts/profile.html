@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile.username }} — Waxlist{% endblock %}
+
+{% block extra_head %}
+<style>
+    .profile-page {
+        padding: 65px 0 90px;
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        padding: 35px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+    }
+
+    .profile-avatar {
+        width: 125px;
+        height: 125px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #e8d9bd;
+    }
+
+    .profile-avatar-placeholder {
+        display: grid;
+        place-items: center;
+        color: white;
+        font-size: 2.8rem;
+        font-weight: 850;
+        background: var(--accent);
+    }
+
+    .profile-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .profile-info h1 {
+        margin: 5px 0;
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        letter-spacing: -.06em;
+        line-height: 1.1;
+    }
+
+    .profile-location {
+        color: var(--muted);
+        font-size: .95rem;
+    }
+
+    .profile-bio {
+        margin-top: 15px;
+        max-width: 650px;
+        color: #55594f;
+        white-space: pre-line;
+    }
+
+    .seller-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #e9eee2;
+        color: #52633e;
+        font-size: .78rem;
+        font-weight: 800;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .profile-section {
+        margin-top: 65px;
+    }
+
+    .profile-section h2 {
+        font-size: 2rem;
+        letter-spacing: -.05em;
+        margin: 0 0 25px;
+    }
+
+    .listing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .listing-card {
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        transition: .2s ease;
+    }
+
+    .listing-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow);
+    }
+
+    .listing-cover {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        display: block;
+        background: #e8d9bd;
+    }
+
+    .listing-content {
+        padding: 18px;
+    }
+
+    .listing-content h3 {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .listing-artist {
+        color: var(--muted);
+        font-size: .9rem;
+    }
+
+    .listing-price {
+        margin-top: 12px;
+        font-size: 1.15rem;
+        font-weight: 850;
+        color: var(--accent-dark);
+    }
+
+    .empty-state {
+        padding: 45px 25px;
+        text-align: center;
+        background: var(--surface);
+        border: 1px dashed #cbc5b7;
+        border-radius: 18px;
+        color: var(--muted);
+    }
+
+    @media(max-width: 800px) {
+        .listing-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 600px) {
+        .profile-header {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 25px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+        }
+
+        .listing-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container profile-page">
+
+    <section class="profile-header">
+
+        {% if profile.avatar %}
+            <img
+                class="profile-avatar"
+                src="{{ profile.avatar.url }}"
+                alt="{{ profile.username }}'s avatar"
+            >
+        {% else %}
+            <div class="profile-avatar profile-avatar-placeholder">
+                {{ profile.username|first|upper }}
+            </div>
+        {% endif %}
+
+        <div class="profile-info">
+            <div class="eyebrow">Waxlist member</div>
+
+            <h1>{{ profile.username }}</h1>
+
+            {% if profile.is_seller %}
+                <span class="seller-badge">Verified seller</span>
+            {% endif %}
+
+            {% if profile.city or profile.country %}
+                <p class="profile-location">
+                    {% if profile.city %}{{ profile.city }}{% endif %}
+                    {% if profile.city and profile.country %}, {% endif %}
+                    {% if profile.country %}{{ profile.country }}{% endif %}
+                </p>
+            {% endif %}
+
+            {% if profile.bio %}
+                <p class="profile-bio">{{ profile.bio }}</p>
+            {% else %}
+                <p class="profile-bio">This collector hasn't written a bio yet.</p>
+            {% endif %}
+        </div>
+
+        {% if request.user == profile %}
+            <div class="profile-actions">
+                <a class="button button-secondary"
+                   href="{% url 'accounts:edit' %}">
+                    Edit profile
+                </a>
+            </div>
+        {% endif %}
+
+    </section>
+
+    {% if profile.is_seller %}
+        <section class="profile-section">
+            <div class="eyebrow">The collection</div>
+            <h2>Records for sale</h2>
+
+            {% if listings %}
+                <div class="listing-grid">
+                    {% for listing in listings %}
+                        <a class="listing-card"
+                           href="{{ listing.get_absolute_url }}">
+
+                            <img
+                                class="listing-cover"
+                                src="{{ listing.cover.url }}"
+                                alt="{{ listing.title }}"
+                            >
+
+                            <div class="listing-content">
+                                <h3>{{ listing.title }}</h3>
+
+                                <div class="listing-artist">
+                                    {{ listing.artist.name }}
+                                    · {{ listing.release_year }}
+                                </div>
+
+                                <div class="listing-price">
+                                    {{ listing.price }}
+                                </div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No records listed yet.</h3>
+                    <p>This seller hasn't listed any records for sale.</p>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+</div>
+{% endblock %}
