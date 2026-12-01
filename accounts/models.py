@@ -9,5 +9,9 @@ class AppUser(AbstractUser):
     city = models.CharField(max_length=50, blank=True)
     country = models.CharField(max_length=50, blank=True)
 
+    @property
+    def is_seller(self):
+        return self.groups.filter(name="Seller").exists()
+
     def __str__(self):
         return self.username

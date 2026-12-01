@@ -1,3 +1,61 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.contrib.auth import get_user_model, login
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.models import Group
+from django.contrib.auth.views import LoginView, LogoutView
+from django.shortcuts import redirect
+from django.urls import reverse_lazy
+from django.views import View
+from django.views.generic import CreateView
 
-# Create your views here.
+from accounts.forms import AppUserCreationForm
+
+UserModel = get_user_model()
+
+
+class UserRegisterView(CreateView):
+    model = UserModel
+    form_class = AppUserCreationForm
+    template_name = "accounts/register.html"
+    success_url = "/"
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        user = self.object
+
+        collector_group, _ = Group.objects.get_or_create(name="Collector")
+        user.groups.add(collector_group)
+
+        login(self.request, user)
+        return response
+
+
+class UserLoginView(LoginView):
+    template_name = "accounts/login.html"
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Welcome back!")
+        return response
+
+
+class UserLogoutView(LogoutView):
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        messages.success(request, "You have been logged out.")
+        return response
+
+
+class BecomeASellerView(LoginRequiredMixin, View):
+    def post(self, request, *args, **kwargs):
+        seller_group, _ = Group.objects.get_or_create(name="Seller")
+
+        if request.user.groups.filter(name="Seller").exists():
+            messages.info(request, "You're already a seller.")
+        else:
+            request.user.groups.add(seller_group)
+            messages.success(request, "You're now a Waxlist seller. Happy listing!")
+
+        return redirect("core:home")
+
