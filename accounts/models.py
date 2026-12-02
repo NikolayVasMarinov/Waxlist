@@ -1,5 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.functional import cached_property
+
 
 # Create your models here.
 class AppUser(AbstractUser):
@@ -9,7 +11,7 @@ class AppUser(AbstractUser):
     city = models.CharField(max_length=50, blank=True)
     country = models.CharField(max_length=50, blank=True)
 
-    @property
+    @cached_property
     def is_seller(self):
         return self.groups.filter(name="Seller").exists()
 

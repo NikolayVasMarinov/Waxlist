@@ -27,3 +27,9 @@ class Inquiry(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"{self.sender} - {self.listing}"
+
+    class Meta:
+        ordering = ['-created_at']

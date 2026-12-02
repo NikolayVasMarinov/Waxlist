@@ -66,11 +66,10 @@ class ProfileDetailView(LoginRequiredMixin, DetailView):
     slug_field = "username"
     slug_url_kwarg = "username"
 
-class EditProfileView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+class EditProfileView(LoginRequiredMixin, UpdateView):
     model = UserModel
     form_class = AppUserChangeForm
     template_name = "accounts/edit_profile.html"
-    success_url = reverse_lazy("accounts:detail")
 
     def get_object(self, queryset=None):
         return self.request.user
@@ -80,7 +79,3 @@ class EditProfileView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
             "accounts:detail",
             kwargs={"username": self.request.user.username}
         )
-
-    def test_func(self):
-        return self.request.user == self.get_object()
-
