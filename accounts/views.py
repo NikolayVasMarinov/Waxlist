@@ -1,14 +1,15 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect
-from django.urls import reverse_lazy, reverse
+from django.urls import reverse
 from django.views import View
 from django.views.generic import CreateView, UpdateView, DetailView
 
 from accounts.forms import AppUserCreationForm, AppUserChangeForm
+from listings.models import Listing
 
 UserModel = get_user_model()
 
@@ -59,12 +60,20 @@ class BecomeASellerView(LoginRequiredMixin, View):
 
         return redirect("core:home")
 
-class ProfileDetailView(LoginRequiredMixin, DetailView):
+class ProfileDetailView(DetailView):
     model = UserModel
     template_name = "accounts/profile.html"
     context_object_name = "profile"
     slug_field = "username"
     slug_url_kwarg = "username"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["listings"] = self.object.listings.filter(
+            status__in=[Listing.StatusChoices.ACTIVE, Listing.StatusChoices.HIDDEN]
+        ).select_related("artist")
+        return context
 
 class EditProfileView(LoginRequiredMixin, UpdateView):
     model = UserModel
