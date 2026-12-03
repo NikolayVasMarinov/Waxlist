@@ -1,0 +1,17 @@
+.venv/
+venv/
+.git/
+.gitignore
+
+.env
+.env.*
+
+media/
+
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+.idea/
+.pytest_cache/
+.DS_Store
