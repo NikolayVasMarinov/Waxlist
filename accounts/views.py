@@ -9,7 +9,6 @@ from django.views import View
 from django.views.generic import CreateView, UpdateView, DetailView
 
 from accounts.forms import AppUserCreationForm, AppUserChangeForm
-from listings.models import Listing
 
 UserModel = get_user_model()
 
@@ -70,9 +69,14 @@ class ProfileDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        context["listings"] = self.object.listings.filter(
-            status__in=[Listing.StatusChoices.ACTIVE, Listing.StatusChoices.HIDDEN]
-        ).select_related("artist")
+        listings = self.object.listings.select_related("artist")
+
+        if self.request.user == self.object:
+            context["listings"] = listings.visible_to(self.request.user)
+        else:
+            context["listings"] = listings.active()
+
+        context["listings"] = context["listings"]
         return context
 
 class EditProfileView(LoginRequiredMixin, UpdateView):

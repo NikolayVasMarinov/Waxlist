@@ -1,7 +1,10 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import ListView
-from django.views.generic.detail import DetailView
+from django.contrib import messages
+from django.shortcuts import redirect
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
+from django.views.generic.detail import DetailView, SingleObjectMixin
 
+from listings.forms import ListingCreateForm, ListingUpdateForm
+from listings.mixins import ListingOwnerRequiredMixin, SellerRequiredMixin
 from listings.models import Listing
 
 
@@ -9,26 +12,29 @@ from listings.models import Listing
 class ListingsListView(ListView):
     model = Listing
     paginate_by = 16
+    context_object_name = "listings"
     template_name = "/"
 
     def get_queryset(self):
         return (
             Listing.objects
-            .filter(status=Listing.StatusChoices.ACTIVE)
+            .active()
             .select_related("artist", "seller", "label")
-            .prefetch_related("genre")
+            .prefetch_related("genres")
         )
 
 
 class ListingDetailView(DetailView):
     model = Listing
+    context_object_name = "listing"
     template_name = "/"
 
     def get_queryset(self, queryset=None):
         return (
             Listing.objects
+            .visible_to(self.request.user)
             .select_related("artist", "seller", "label")
-            .prefetch_related("genre", "favourited_by")
+            .prefetch_related("genres")
         )
 
 
@@ -38,3 +44,67 @@ class ListingDetailView(DetailView):
         context["favourite_count"] = self.object.favourited_by.count()
 
         return context
+
+class ListingCreateView(SellerRequiredMixin, CreateView):
+    model = Listing
+    form_class = ListingCreateForm
+    template_name = "/"
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Your listing has been published!"
+        )
+        return super().form_valid(form)
+
+class ListingEditView(ListingOwnerRequiredMixin, UpdateView):
+    model = Listing
+    form_class = ListingUpdateForm
+    context_object_name = "listing"
+    template_name = "/"
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Your listing has been updated."
+        )
+        return super().form_valid(form)
+
+class ListingDeleteView(ListingOwnerRequiredMixin, DeleteView):
+    model = Listing
+    context_object_name = "listing"
+    template_name = "/"
+
+    def form_valid(self, form):
+        messages.success(
+            self.request,
+            "Your listing and its associated inquiries have been deleted."
+        )
+        return super().form_valid(form)
+
+class MarkAsSoldView(ListingOwnerRequiredMixin, SingleObjectMixin, View):
+    model = Listing
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        listing = self.get_object()
+
+        if listing.status == Listing.StatusChoices.ACTIVE:
+            listing.status = Listing.StatusChoices.SOLD
+
+            listing.save(update_fields=["status", "updated_at"])
+
+            messages.success(
+                request,
+                "Your listing has been marked as sold. "
+                "Its inquiries have been preserved."
+            )
+
+        else:
+            messages.info(
+                request,
+                "Only active listings can be marked as sold."
+            )
+
+        return redirect(listing.get_absolute_url())
+

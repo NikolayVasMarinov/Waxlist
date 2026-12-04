@@ -13,6 +13,17 @@ UserModel = settings.AUTH_USER_MODEL
 
 
 # Create your models here.
+class ListingQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(status=self.model.StatusChoices.ACTIVE)
+
+    def visible_to(self, user):
+        public = Q(status__in=[self.model.StatusChoices.ACTIVE,
+                               self.model.StatusChoices.SOLD])
+        if user.is_authenticated:
+            return self.filter(public | Q(seller=user))
+        return self.filter(public)
+
 class Listing(models.Model):
     class ConditionChoices(models.TextChoices):
         """Based on the goldmine grading scale"""
@@ -116,6 +127,8 @@ class Listing(models.Model):
     created_at = models.DateTimeField(auto_now_add=True,)
     updated_at = models.DateTimeField(auto_now=True,)
 
+
+    objects = ListingQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at"]
