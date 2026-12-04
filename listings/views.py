@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
+from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
 from django.views.generic.detail import DetailView, SingleObjectMixin
 
@@ -30,7 +31,7 @@ class ListingDetailView(DetailView):
     context_object_name = "listing"
     template_name = "listings/detail.html"
 
-    def get_queryset(self, queryset=None):
+    def get_queryset(self):
         return (
             Listing.objects
             .visible_to(self.request.user)
@@ -76,6 +77,7 @@ class ListingDeleteView(ListingOwnerRequiredMixin, DeleteView):
     model = Listing
     context_object_name = "listing"
     template_name = "listings/confirm_delete.html"
+    success_url = reverse_lazy("listings:my_listings")
 
     def form_valid(self, form):
         messages.success(
