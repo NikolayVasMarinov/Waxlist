@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
 from django.views.generic.detail import DetailView, SingleObjectMixin
@@ -109,3 +110,26 @@ class MarkAsSoldView(ListingOwnerRequiredMixin, SingleObjectMixin, View):
 
         return redirect(listing.get_absolute_url())
 
+class MyListingsView(LoginRequiredMixin, ListView):
+    model = Listing
+    context_object_name = "listings"
+    template_name = "listings/my_listings.html"
+
+    def get_queryset(self):
+        listings = (
+            Listing.objects
+            .filter(seller=self.request.user)
+            .select_related("artist", "seller", "label")
+            .prefetch_related("genres")
+        )
+
+        status = self.request.GET.get("status", "all")
+
+        if status == "active":
+            listings = listings.filter(status=Listing.StatusChoices.ACTIVE)
+        elif status == "sold":
+            listings = listings.filter(status=Listing.StatusChoices.SOLD)
+        elif status == "hidden":
+            listings = listings.filter(status=Listing.StatusChoices.HIDDEN)
+
+        return listings

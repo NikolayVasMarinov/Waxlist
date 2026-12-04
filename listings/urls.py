@@ -1,11 +1,12 @@
 from django.urls import path, include
 
 from listings.views import ListingsListView, ListingDetailView, ListingCreateView, MarkAsSoldView, ListingEditView, \
-    ListingDeleteView
+    ListingDeleteView, MyListingsView
 
 app_name = "listings"
 urlpatterns = [
     path("", ListingsListView.as_view(), name="list"),
+    path("my-listings/", MyListingsView.as_view(), name="my_listings"),
     path("create/", ListingCreateView.as_view(), name="create"),
     path('<int:pk>/', include([
         path("", ListingDetailView.as_view(), name="detail"),
