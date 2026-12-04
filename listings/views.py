@@ -13,7 +13,7 @@ class ListingsListView(ListView):
     model = Listing
     paginate_by = 16
     context_object_name = "listings"
-    template_name = "/"
+    template_name = "listings/list.html"
 
     def get_queryset(self):
         return (
@@ -27,7 +27,7 @@ class ListingsListView(ListView):
 class ListingDetailView(DetailView):
     model = Listing
     context_object_name = "listing"
-    template_name = "/"
+    template_name = "listings/detail.html"
 
     def get_queryset(self, queryset=None):
         return (
@@ -48,20 +48,21 @@ class ListingDetailView(DetailView):
 class ListingCreateView(SellerRequiredMixin, CreateView):
     model = Listing
     form_class = ListingCreateForm
-    template_name = "/"
+    template_name = "listings/form.html"
 
     def form_valid(self, form):
         messages.success(
             self.request,
             "Your listing has been published!"
         )
+        form.instance.seller = self.request.user
         return super().form_valid(form)
 
 class ListingEditView(ListingOwnerRequiredMixin, UpdateView):
     model = Listing
     form_class = ListingUpdateForm
     context_object_name = "listing"
-    template_name = "/"
+    template_name = "listings/form.html"
 
     def form_valid(self, form):
         messages.success(
@@ -73,7 +74,7 @@ class ListingEditView(ListingOwnerRequiredMixin, UpdateView):
 class ListingDeleteView(ListingOwnerRequiredMixin, DeleteView):
     model = Listing
     context_object_name = "listing"
-    template_name = "/"
+    template_name = "listings/confirm_delete.html"
 
     def form_valid(self, form):
         messages.success(
