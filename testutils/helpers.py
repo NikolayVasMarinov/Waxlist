@@ -44,7 +44,7 @@ def make_label(**kwargs) -> Label:
 
     return Label.objects.create(**defaults)
 
-def make_listing(seller: User, artist: Artist, genre: Genre, label: Label, **kwargs) -> Listing:
+def make_listing(seller: User, artist: Artist, genre: Genre, label: Label | None = None, **kwargs) -> Listing:
     defaults = {
         "title": "Illmatic",
         "release_year": 1994,
