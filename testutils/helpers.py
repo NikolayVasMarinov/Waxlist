@@ -30,7 +30,7 @@ def make_artist(seller: User, **kwargs) -> Artist:
 
 def make_genre(**kwargs) -> Genre:
     defaults = {
-        "name": "Hip Hop",
+        "name": "Test Genre",
     }
     defaults.update(kwargs)
 
@@ -38,7 +38,7 @@ def make_genre(**kwargs) -> Genre:
 
 def make_label(**kwargs) -> Label:
     defaults = {
-        "name": "Mass Appeal Records",
+        "name": "Test Records",
     }
     defaults.update(kwargs)
 
@@ -54,12 +54,16 @@ def make_listing(seller: User, artist: Artist, genre: Genre, label: Label, **kwa
         "cover": "covers/illmatic.jpg",
         "seller": seller,
         "artist": artist,
-        "genre": genre,
         "label": label,
     }
     defaults.update(kwargs)
+    listing = Listing.objects.create(**defaults)
+    listing.genres.add(genre)
 
-    return Listing.objects.create(**defaults)
+    if kwargs.get("genre"):
+        listing.genres.add(kwargs.get("genre"))
+
+    return listing
 
 def make_image(name="cover.png", size=(10, 10), color="red"):
     buffer = io.BytesIO()
