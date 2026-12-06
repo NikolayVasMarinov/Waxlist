@@ -14,6 +14,7 @@ def make_user(**kwargs):
     defaults = {
         "username": "testuser",
         "password": "secure12345",
+        "email": "testuser@example.com",
     }
     defaults.update(kwargs)
 
@@ -23,6 +24,7 @@ def make_collector(**kwargs):
     defaults = {
         "username": "vinylcollector",
         "password": "secure12345",
+        "email": "testcollector@example.com",
     }
     defaults.update(kwargs)
 
@@ -37,6 +39,7 @@ def make_seller(**kwargs) -> User:
     defaults = {
         "username": "vinylseller",
         "password": "secure12345",
+        "email": "testseller@example.com",
     }
     defaults.update(kwargs)
 

@@ -1,0 +1,59 @@
+from django.test import TestCase
+from django.urls import reverse
+
+from listings.models import Listing
+from testutils.helpers import make_seller, make_user, make_collector, make_listing, make_artist, make_genre
+
+
+class ListingsTests(TestCase):
+    def setUp(self):
+        self.seller = make_seller()
+        self.user = make_user()
+        self.collector = make_collector()
+
+    def test_anonymous_user_cannot_open_my_listings(self):
+        response = self.client.get(reverse("listings:my_listings"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, reverse("accounts:login") + "?next=" + reverse("listings:my_listings"))
+
+    def test_collector_cannot_open_my_listings(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("listings:my_listings"))
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_seller_can_open_my_listings(self):
+        self.client.force_login(self.seller)
+        response = self.client.get(reverse("listings:my_listings"))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_seller_can_filter_listings_by_status(self):
+        self.client.force_login(self.seller)
+
+        genre = make_genre()
+        artist = make_artist(seller=self.seller)
+
+        active = make_listing(status=Listing.StatusChoices.ACTIVE, seller=self.seller, artist=artist,
+                              genre=genre, title="Active Listing")
+
+        sold = make_listing(status=Listing.StatusChoices.SOLD, seller=self.seller, artist=artist,
+                            genre=genre, title="Sold Listing")
+
+        hidden = make_listing(status=Listing.StatusChoices.HIDDEN, seller=self.seller, artist=artist,
+                                genre=genre, title="Hidden Listing")
+
+        expected_listings_by_status = {
+            "active": [active],
+            "sold": [sold],
+            "hidden": [hidden],
+            "all": [active, sold, hidden]
+        }
+
+        for parameter, expected_listings in expected_listings_by_status.items():
+            with self.subTest(parameter=parameter):
+                response = self.client.get(reverse("listings:my_listings") + f"?status={parameter}")
+
+                self.assertEqual(response.status_code, 200)
+                self.assertCountEqual(response.context["listings"], expected_listings)
