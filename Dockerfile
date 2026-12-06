@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir --upgrade pip \
 
 COPY . .
 
-RUN python manage.py collectstatic --noinput
+RUN SECRET_KEY="temporary-build-key-not-for-production" python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
