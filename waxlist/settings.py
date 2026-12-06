@@ -188,15 +188,35 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-EMAIL_BACKEND = env(
-    "EMAIL_BACKEND",
-    default="django.core.mail.backends.console.EmailBackend"
-)
+MAILER_BACKEND = env("MAILER_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 
-DEFAULT_FROM_EMAIL = env(
-    "DEFAULT_FROM_EMAIL",
-    default="noreply@waxlist.com"
-)
+MAILER_OPTIONS = {}
+
+if MAILER_BACKEND == "django.core.mail.backends.smtp.EmailBackend":
+    use_tls = env.bool("SMTP_USE_TLS", default=True)
+    use_ssl = env.bool("SMTP_USE_SSL", default=False)
+
+    if use_tls and use_ssl:
+        raise ImportError("SMTP_USE_TLS and SMTP_USE_SSL cannot both be True")
+
+    MAILER_OPTIONS = {
+        "host": env("SMTP_HOST"),
+        "port": env.int("SMTP_PORT", default=587),
+        "username": env("SMTP_USERNAME"),
+        "password": env("SMTP_PASSWORD"),
+        "timeout": 10,
+        "use_tls": use_tls,
+        "use_ssl": use_ssl,
+    }
+
+MAILERS = {
+    "default": {
+        "BACKEND": MAILER_BACKEND,
+        "OPTIONS": MAILER_OPTIONS,
+    },
+}
+
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@waxlist.com")
 
 CELERY_BROKER_URL = env(
     "CELERY_BROKER_URL",

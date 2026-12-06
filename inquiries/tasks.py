@@ -1,3 +1,5 @@
+from smtplib import SMTPException
+
 from celery import shared_task
 from django.conf import settings
 from django.core.mail import send_mail
@@ -31,9 +33,8 @@ def send_inquiry_notification(self, inquiry_pk):
                 f"Listing: {inquiry.listing.title}\n\n"
                 f"Message: \n{inquiry.message}"
             ),
-            from_email=settings.DEFAULT_FROM_MAIL,
+            from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[seller_email],
-            fail_silently=False,
         )
-    except Exception as e:
+    except (SMTPException, OSError) as e:
         raise self.retry(exc=e, countdown=60)
