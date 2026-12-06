@@ -2,12 +2,36 @@ import io
 
 from PIL import Image
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from catalog.models import Artist, Genre, Label
 from listings.models import Listing
 
 User = get_user_model()
+
+def make_user(**kwargs):
+    defaults = {
+        "username": "testuser",
+        "password": "secure12345",
+    }
+    defaults.update(kwargs)
+
+    return User.objects.create_user(**defaults)
+
+def make_collector(**kwargs):
+    defaults = {
+        "username": "vinylcollector",
+        "password": "secure12345",
+    }
+    defaults.update(kwargs)
+
+    user = make_user(**defaults)
+
+    collector_group = Group.objects.get(name="Collector")
+    user.groups.add(collector_group)
+
+    return user
 
 def make_seller(**kwargs) -> User:
     defaults = {
@@ -16,7 +40,12 @@ def make_seller(**kwargs) -> User:
     }
     defaults.update(kwargs)
 
-    return User.objects.create_user(**defaults)
+    user = make_collector(**defaults)
+
+    seller_group = Group.objects.get(name="Seller")
+    user.groups.add(seller_group)
+
+    return user
 
 def make_artist(seller: User, **kwargs) -> Artist:
     defaults = {
@@ -39,6 +68,7 @@ def make_genre(**kwargs) -> Genre:
 def make_label(**kwargs) -> Label:
     defaults = {
         "name": "Test Records",
+        "country": "Test Country",
     }
     defaults.update(kwargs)
 
@@ -59,9 +89,6 @@ def make_listing(seller: User, artist: Artist, genre: Genre, label: Label | None
     defaults.update(kwargs)
     listing = Listing.objects.create(**defaults)
     listing.genres.add(genre)
-
-    if kwargs.get("genre"):
-        listing.genres.add(kwargs.get("genre"))
 
     return listing
 

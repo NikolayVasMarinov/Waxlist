@@ -6,21 +6,18 @@ from django.test import TestCase
 from django.urls import reverse
 
 from core.validators import validate_year
-from testutils.helpers import make_seller
+from testutils.helpers import make_seller, make_collector
 
 
 class CoreTests(TestCase):
     def setUp(self):
         self.password = "StrongPassword123!"
-        self.user = make_seller(
+        self.user = make_collector(
             username="vinylbuyer",
             email="vinylbuyer@example.com",
             password=self.password
         )
         self.seller = make_seller(email="seller@example.com")
-
-        seller_group, _ = Group.objects.get_or_create(name="Seller")
-        self.seller.groups.add(seller_group)
 
     def test_home_loads_for_anonymous_and_authenticated_users(self):
         response = self.client.get(reverse("core:home"))

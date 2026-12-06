@@ -5,23 +5,19 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
-import inquiries
-from testutils.helpers import make_seller, make_image
+from testutils.helpers import make_seller, make_image, make_collector
 
 User = get_user_model()
 
 class AccountViewsTest(TestCase):
     def setUp(self):
         self.password = "StrongPassword123!"
-        self.user = make_seller(
+        self.user = make_collector(
             username="vinylbuyer",
             email="vinylbuyer@example.com",
             password=self.password
         )
         self.seller = make_seller(email="seller@example.com")
-
-        seller_group, _ = Group.objects.get_or_create(name="Seller")
-        self.seller.groups.add(seller_group)
 
     def test_register_page_loads(self):
         response = self.client.get(reverse("accounts:register"))
@@ -106,7 +102,7 @@ class AccountViewsTest(TestCase):
         self.assertTrue(response.context["form"].non_field_errors())
         self.assertNotIn("_auth_user_id", self.client.session)
 
-    def test_logout_via_post_and_get_is_rejected(self):
+    def test_logout_via_post_succeeds(self):
         self.client.login(username=self.user.username, password=self.password)
         response = self.client.post(reverse("accounts:logout"))
 
@@ -143,11 +139,12 @@ class AccountViewsTest(TestCase):
         self.assertTrue(self.seller.is_seller)
         self.assertFalse(self.user.is_seller)
 
-    def test_profile_page_shows_username_in_url(self):
+    def test_username_in_url_shows_correct_profile(self):
         response = self.client.get(reverse("accounts:detail", kwargs={"username": self.seller.username}))
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "accounts/profile.html")
+        self.assertEqual(response.context["profile"], self.seller)
 
     def test_profile_page_unknown_username_gets_404(self):
         response = self.client.get(reverse("accounts:detail", kwargs={"username": "unknown"}))
@@ -206,6 +203,8 @@ class AccountViewsTest(TestCase):
                         "email": email,
                     },
                 )
+
+                self.user.refresh_from_db()
 
                 self.assertEqual(response.status_code, 200)
                 self.assertIn("email", response.context["form"].errors)

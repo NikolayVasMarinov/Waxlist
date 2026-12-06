@@ -3,7 +3,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from listings.models import Listing
-from testutils.helpers import make_seller, make_genre, make_artist, make_listing, make_image
+from testutils.helpers import make_seller, make_genre, make_artist, make_listing, make_image, make_collector
 
 
 # Create your tests here.
@@ -12,10 +12,7 @@ class APIViewsTests(APITestCase):
         self.password = "StrongPassword123!"
         self.user = make_seller(password=self.password)
         self.client.force_authenticate(user=self.user)
-        self.collector = make_seller(email="collector@example.com", username="collector")
-
-        seller_group = Group.objects.get(name="Seller")
-        seller_group.user_set.add(self.user)
+        self.collector = make_collector(email="collector@example.com", username="collector")
 
     def test_anonymous_user_can_see_active_and_sold_listings(self):
         self.client.force_authenticate(user=None)
