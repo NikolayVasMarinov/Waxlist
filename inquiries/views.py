@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, PermissionRequiredMixin
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
@@ -8,6 +9,7 @@ from django.views.generic.detail import SingleObjectMixin
 
 from inquiries.forms import InquiryForm
 from inquiries.models import Inquiry
+from inquiries.tasks import send_inquiry_notification
 from listings.mixins import SellerRequiredMixin
 from listings.models import Listing
 
@@ -32,9 +34,17 @@ class InquiryCreateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesT
         form.instance.listing = self.listing
         form.instance.sender = self.request.user
 
+        response = super().form_valid(form)
+
+        inquiry_pk = self.object.pk
+
+        transaction.on_commit(
+            lambda: send_inquiry_notification.delay(inquiry_pk)
+        )
+
         messages.success(self.request, "Your inquiry was sent successfully.")
 
-        return super().form_valid(form)
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

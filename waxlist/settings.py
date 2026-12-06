@@ -198,6 +198,15 @@ DEFAULT_FROM_EMAIL = env(
     default="noreply@waxlist.com"
 )
 
+CELERY_BROKER_URL = env(
+    "CELERY_BROKER_URL",
+    default="redis://localhost:6379/0"
+)
+
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_TASK_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 CLOUDINARY_URL = env("CLOUDINARY_URL", default="").strip()
