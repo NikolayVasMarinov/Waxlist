@@ -6,6 +6,7 @@ from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from catalog.models import Artist, Genre, Label
+from inquiries.models import Inquiry
 from listings.models import Listing
 
 User = get_user_model()
@@ -94,6 +95,16 @@ def make_listing(seller: User, artist: Artist, genre: Genre, label: Label | None
     listing.genres.add(genre)
 
     return listing
+
+def make_inquiry(seller: User, listing: Listing, **kwargs) -> Inquiry:
+    defaults = {
+        "seller": seller,
+        "listing": listing,
+        "message": "Test message",
+    }
+    defaults.update(kwargs)
+
+    return Inquiry.objects.create(**defaults)
 
 def make_image(name="cover.png", size=(10, 10), color="red"):
     buffer = io.BytesIO()
