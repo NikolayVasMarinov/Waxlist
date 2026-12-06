@@ -21,10 +21,7 @@ class InquiryCreateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesT
     form_class = InquiryForm
 
     def get_success_url(self):
-        return reverse_lazy(
-            "listings:detail",
-            kwargs={"pk": self.object.listing.pk}
-        )
+        return self.object.listing.get_absolute_url()
 
     def test_func(self):
         self.listing = get_object_or_404(Listing.objects.active(), pk=self.kwargs["listing_pk"])
@@ -38,6 +35,17 @@ class InquiryCreateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesT
         messages.success(self.request, "Your inquiry was sent successfully.")
 
         return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["listing"] = self.listing
+        context["favourite_count"] = self.listing.favourited_by.count()
+
+        context["inquiry_form"] = context["form"]
+        context["show_inquiry_form"] = True
+
+        return context
 
 class InboxView(SellerRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = "inquiries.view_inquiry"
@@ -66,8 +74,8 @@ class MarkInquiryReadView(SellerRequiredMixin, PermissionRequiredMixin, SingleOb
 
     def post(self, request, *args, **kwargs):
         inquiry = self.get_object()
-        inquiry.read = True
-        inquiry.save()
+        inquiry.is_read = True
+        inquiry.save(update_fields=["is_read"])
 
         return redirect("inquiries:inbox")
 

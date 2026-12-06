@@ -71,8 +71,49 @@
                         </form>
                     {% endif %}
                 </div>
+            {% elif listing.status == "A" and request.user.is_authenticated %}
+
+                <details class="inquiry-panel"
+                         {% if show_inquiry_form %}open{% endif %}>
+
+                    <summary class="button button-secondary">
+                        Make an inquiry
+                    </summary>
+
+                    <form method="post"
+                          action="{% url 'inquiries:create' listing_pk=listing.pk %}">
+
+                        {% csrf_token %}
+
+                        {{ inquiry_form.non_field_errors }}
+
+                        <div class="form-group">
+                            {{ inquiry_form.message.label_tag }}
+
+                            {{ inquiry_form.message }}
+
+                            {{ inquiry_form.message.errors }}
+                        </div>
+
+                        <button type="submit" class="button">
+                            Send inquiry
+                        </button>
+
+                    </form>
+
+                </details>
+
             {% elif listing.status == "A" %}
-                <p class="favourite-count">Interested in this record? Contact the seller to ask about it.</p>
+
+                <p class="favourite-count">
+                    Interested in this record? Log in to contact the seller.
+                </p>
+
+                <a class="button"
+                   href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">
+                    Log in to make an inquiry
+                </a>
+
             {% endif %}
         </section>
     </div>

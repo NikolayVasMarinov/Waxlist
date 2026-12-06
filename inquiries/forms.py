@@ -9,7 +9,7 @@ class InquiryForm(forms.ModelForm):
         model = Inquiry
         fields = ["message"]
         widgets = {
-            "message": forms.Textarea(attrs={"rows": 5}),
+            "message": forms.Textarea(attrs={"rows": 5, "maxlength": 250}),
         }
         labels = {
             "message": "Message"
@@ -38,5 +38,5 @@ class InquiryForm(forms.ModelForm):
             "How does the record sound?",
             "A new addition to my collection, perhaps?"
         ]
-        self.fields["name"].widget.attrs["placeholder"] = random.choice(placeholders)
+        self.fields["message"].widget.attrs["placeholder"] = random.choice(placeholders)
 

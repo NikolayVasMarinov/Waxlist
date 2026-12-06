@@ -5,6 +5,7 @@ from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
 from django.views.generic.detail import DetailView, SingleObjectMixin
 
+from inquiries.forms import InquiryForm
 from listings.forms import ListingCreateForm, ListingUpdateForm
 from listings.mixins import ListingOwnerRequiredMixin, SellerRequiredMixin
 from listings.models import Listing
@@ -44,6 +45,7 @@ class ListingDetailView(DetailView):
         context = super().get_context_data(**kwargs)
 
         context["favourite_count"] = self.object.favourited_by.count()
+        context["inquiry_form"] = InquiryForm()
 
         return context
 
