@@ -17,7 +17,7 @@ class UserRegisterView(CreateView):
     model = UserModel
     form_class = AppUserCreationForm
     template_name = "accounts/register.html"
-    success_url = "/"
+    success_url = reverse_lazy("core:home")
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -76,7 +76,7 @@ class ProfileDetailView(DetailView):
         else:
             context["listings"] = listings.active()
 
-        context["listings"] = context["listings"]
+        context["listings"] = listings
         return context
 
 class EditProfileView(LoginRequiredMixin, UpdateView):
@@ -99,4 +99,3 @@ class AccountPasswordChangeView(LoginRequiredMixin, PasswordChangeView):
 
 class AccountPasswordChangeDoneView(LoginRequiredMixin, PasswordChangeDoneView):
     template_name = "accounts/password_change_done.html"
-    success_url = reverse_lazy("accounts:detail")

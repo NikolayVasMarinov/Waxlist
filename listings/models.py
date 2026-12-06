@@ -7,7 +7,7 @@ from django.db.models import CheckConstraint, Q, ManyToManyField
 from django.urls import reverse
 
 from core.validators import validate_year, validate_file_size
-from waxlist import settings
+from django.conf import settings
 
 UserModel = settings.AUTH_USER_MODEL
 

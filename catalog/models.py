@@ -2,7 +2,7 @@ from django.db import models
 from django.utils.text import slugify
 
 from core.validators import validate_slug
-from waxlist import settings
+from django.conf import settings
 
 UserModel = settings.AUTH_USER_MODEL
 
