@@ -10,9 +10,12 @@
 
     <form method="post">
         {% csrf_token %}
-        {{ form.non_field_errors }}
-        {{ form.as_p }}
-        <button class="button" type="submit">Create account</button>
+        {% include "includes/form_errors.html" %}
+        {% include "includes/form_field.html" with field=form.username %}
+        {% include "includes/form_field.html" with field=form.email %}
+        {% include "includes/form_field.html" with field=form.password1 %}
+        {% include "includes/form_field.html" with field=form.password2 %}
+        <button class="button button-block" type="submit">Create account</button>
     </form>
 
     <p class="form-bottom">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>

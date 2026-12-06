@@ -2,29 +2,9 @@
 
 {% block title %}Delete {{ listing.title }} — Waxlist{% endblock %}
 
-{% block extra_head %}
-<style>
-    .delete-page { padding: 65px 0 90px; }
-    .delete-card {
-        max-width: 650px; margin: 0 auto; padding: 36px;
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: 24px; box-shadow: var(--shadow);
-    }
-    .delete-card h1 { margin: 8px 0 12px; font-size: clamp(2rem, 5vw, 2.6rem); letter-spacing: -.06em; }
-    .delete-card p { color: var(--muted); }
-    .warning-panel { padding: 16px 18px; margin: 22px 0; border: 1px solid #e8c5b9; border-radius: 13px; background: #fff0eb; color: #813b29; }
-    .soft-option { padding: 18px; margin: 22px 0; border: 1px solid #d5ddc9; border-radius: 14px; background: #f1f5ec; }
-    .soft-option h2 { margin: 0 0 5px; font-size: 1.2rem; }
-    .soft-option p { margin: 0 0 13px; color: #536247; }
-    .delete-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .button-danger { background: #a84629; }
-    .button-danger:hover { background: #813b29; }
-    @media(max-width: 600px) { .delete-card { padding: 26px 21px; } .delete-actions { flex-direction: column; } }
-</style>
-{% endblock %}
 
 {% block content %}
-<div class="container delete-page">
+<div class="container">
     <section class="delete-card">
         <div class="eyebrow">Listing management</div>
         <h1>Delete this listing?</h1>

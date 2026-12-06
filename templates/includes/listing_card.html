@@ -1,0 +1,19 @@
+{# One listing in a grid. Include inside a loop that sets listing; add show_seller=True to show the seller #}
+<a class="listing-card" href="{{ listing.get_absolute_url }}">
+    {% if listing.cover %}
+        <img class="listing-cover" src="{{ listing.cover.url }}" alt="{{ listing.title }} cover" loading="lazy">
+    {% else %}
+        <div class="cover-placeholder">No cover image</div>
+    {% endif %}
+    <div class="listing-content">
+        <h3 class="listing-title">{{ listing.title }}</h3>
+        <div class="listing-artist">{{ listing.artist.name }}{% if listing.release_year %} · {{ listing.release_year }}{% endif %}</div>
+        {% if show_seller %}<div class="listing-seller">Seller: {{ listing.seller.username }}</div>{% endif %}
+        <div class="listing-card-meta">
+            <span class="listing-price">{{ listing.price }}</span>
+            {% if listing.status != "A" %}
+                <span class="status-pill {% if listing.status == 'S' %}status-sold{% else %}status-hidden{% endif %}">{{ listing.get_status_display }}</span>
+            {% endif %}
+        </div>
+    </div>
+</a>

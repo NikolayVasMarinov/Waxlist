@@ -2,36 +2,9 @@
 
 {% block title %}{{ listing.title }} — Waxlist{% endblock %}
 
-{% block extra_head %}
-<style>
-    .detail-page { padding: 48px 0 80px; }
-    .back-link { display: inline-block; margin-bottom: 22px; color: var(--muted); font-weight: 700; }
-    .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 42px; align-items: start; }
-    .detail-cover, .detail-cover-placeholder { width: 100%; max-height: 650px; aspect-ratio: 1; object-fit: contain; background: #e9e3d6; border-radius: 22px; border: 1px solid var(--line); }
-    .detail-cover-placeholder { display: grid; place-items: center; color: var(--muted); }
-    .detail-info { padding: 8px 0; }
-    .detail-info h1 { margin: 7px 0 3px; font-size: clamp(2.2rem, 5vw, 3.2rem); letter-spacing: -.06em; line-height: 1.05; }
-    .artist-line { color: var(--muted); font-size: 1.1rem; }
-    .detail-price { margin: 22px 0; font-size: 2rem; font-weight: 900; color: var(--accent-dark); }
-    .detail-status { display: inline-block; border-radius: 999px; padding: 6px 12px; font-size: .8rem; font-weight: 800; background: #e9eee2; color: #52633e; }
-    .detail-status.sold { background: #f5ead2; color: #785d23; }
-    .detail-description { white-space: pre-line; color: #55594f; }
-    .spec-list { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 20px; padding: 20px 0; margin: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .spec-label { display: block; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
-    .spec-value { font-weight: 700; }
-    .genre-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
-    .genre-tag { background: #eee9de; padding: 5px 10px; border-radius: 999px; font-size: .82rem; }
-    .seller-panel { margin-top: 25px; padding: 17px; border: 1px solid var(--line); background: var(--surface); border-radius: 15px; }
-    .seller-panel a { color: var(--accent-dark); font-weight: 800; }
-    .owner-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
-    .inline-form { display: inline; }
-    .favourite-count { color: var(--muted); font-size: .88rem; margin-top: 13px; }
-    @media(max-width: 760px) { .detail-layout { grid-template-columns: 1fr; gap: 24px; } .detail-cover, .detail-cover-placeholder { max-height: none; } }
-</style>
-{% endblock %}
 
 {% block content %}
-<div class="container detail-page">
+<div class="container page">
     <a class="back-link" href="{% url 'listings:list' %}">← Back to listings</a>
 
     <div class="detail-layout">

@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Waxlist listings: card grid, filter tabs, detail page, delete page.
+   ========================================================================== */
+
+/* ---- Card grid --------------------------------------------------------- */
+.listing-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.listing-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+
+.listing-card { display: block; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; transition: .2s ease; }
+a.listing-card:hover, article.listing-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.listing-cover, .cover-placeholder { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #e8d9bd; }
+.cover-placeholder { display: grid; place-items: center; color: #786e5d; }
+.listing-content { padding: 16px; }
+.listing-title { margin: 0; font-size: 1.03rem; line-height: 1.35; }
+.listing-title a:hover { color: var(--accent-dark); }
+.listing-artist, .listing-seller { margin: 4px 0 0; color: var(--muted); font-size: .86rem; }
+.listing-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.listing-price { font-size: 1.1rem; font-weight: 850; color: var(--accent-dark); }
+
+/* Card with owner actions (My listings) */
+.listing-card--managed .listing-card-meta { margin: 0 0 12px; }
+.listing-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.listing-actions .button { padding: 8px 13px; font-size: .8rem; }
+.listing-actions form { margin: 0; }
+
+/* ---- Filter tabs ------------------------------------------------------- */
+.filter-tabs { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.filter-tab {
+    display: inline-block; padding: 8px 17px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface); color: var(--muted); font-size: .88rem; font-weight: 750; transition: .18s ease;
+}
+.filter-tab:hover { border-color: var(--accent); color: var(--accent-dark); }
+.filter-tab.active { background: var(--ink); border-color: var(--ink); color: white; }
+
+/* ---- Detail page ------------------------------------------------------- */
+.back-link { display: inline-block; margin-bottom: 22px; color: var(--muted); font-weight: 700; }
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 42px; align-items: start; }
+.detail-cover, .detail-cover-placeholder { width: 100%; max-height: 650px; aspect-ratio: 1; object-fit: contain; background: #e9e3d6; border-radius: 22px; border: 1px solid var(--line); }
+.detail-cover-placeholder { display: grid; place-items: center; color: var(--muted); }
+.detail-info { padding: 8px 0; }
+.detail-info h1 { margin: 7px 0 3px; font-size: clamp(2.2rem, 5vw, 3.2rem); letter-spacing: -.06em; line-height: 1.05; }
+.artist-line { color: var(--muted); font-size: 1.1rem; }
+.detail-price { margin: 22px 0; font-size: 2rem; font-weight: 900; color: var(--accent-dark); }
+.detail-status { display: inline-block; border-radius: 999px; padding: 6px 12px; font-size: .8rem; font-weight: 800; background: #e9eee2; color: #52633e; }
+.detail-status.sold { background: #f5ead2; color: #785d23; }
+.detail-description { white-space: pre-line; color: #55594f; }
+.spec-list { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 20px; padding: 20px 0; margin: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.spec-label { display: block; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+.spec-value { font-weight: 700; }
+.genre-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.genre-tag { background: #eee9de; padding: 5px 10px; border-radius: 999px; font-size: .82rem; }
+.seller-panel { margin-top: 25px; padding: 17px; border: 1px solid var(--line); background: var(--surface); border-radius: 15px; }
+.seller-panel a { color: var(--accent-dark); font-weight: 800; }
+.owner-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+.inline-form { display: inline; }
+.favourite-count { color: var(--muted); font-size: .88rem; margin-top: 13px; }
+
+/* ---- Delete confirmation ---------------------------------------------- */
+.delete-card { max-width: 650px; margin: 65px auto 90px; padding: 36px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
+.delete-card h1 { margin: 8px 0 12px; font-size: clamp(2rem, 5vw, 2.6rem); letter-spacing: -.06em; }
+.delete-card p { color: var(--muted); }
+.warning-panel { padding: 16px 18px; margin: 22px 0; border: 1px solid #e8c5b9; border-radius: 13px; background: #fff0eb; color: #813b29; }
+.soft-option { padding: 18px; margin: 22px 0; border: 1px solid #d5ddc9; border-radius: 14px; background: #f1f5ec; }
+.soft-option h2 { margin: 0 0 5px; font-size: 1.2rem; }
+.soft-option p { margin: 0 0 13px; color: #536247; }
+.delete-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+/* ---- Responsive -------------------------------------------------------- */
+@media (max-width: 900px) { .listing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .listing-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+    .detail-layout { grid-template-columns: 1fr; gap: 24px; }
+    .detail-cover, .detail-cover-placeholder { max-height: none; }
+}
+@media (max-width: 650px) { .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .listing-grid--3 { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+    .delete-card { padding: 26px 21px; }
+    .delete-actions { flex-direction: column; }
+}
+@media (max-width: 420px) { .listing-grid { grid-template-columns: 1fr; } }

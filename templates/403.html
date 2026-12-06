@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Access denied — Waxlist{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/errors.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <section class="error-card">
+        <p class="error-code" aria-hidden="true">403</p>
+        <h1>You can't open this page.</h1>
+        {% if user.is_authenticated %}
+            <p>Your account doesn't have permission to view or change this. Listings can only be changed by the seller who created them, and selling tools need a seller account.</p>
+        {% else %}
+            <p>This page is only available to signed-in members. Log in and try again.</p>
+        {% endif %}
+        <div class="error-actions">
+            {% if user.is_authenticated %}
+                <a class="button" href="{% url 'listings:list' %}">Browse records</a>
+            {% else %}
+                <a class="button" href="{% url 'accounts:login' %}">Log in</a>
+            {% endif %}
+            <a class="button button-secondary" href="{% url 'core:home' %}">Go home</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Form expired — Waxlist{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/errors.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <section class="error-card">
+        <p class="error-code" aria-hidden="true">403</p>
+        <h1>Your form expired.</h1>
+        <p>We couldn't verify this request. That usually happens when a page has been open for a long time or your browser blocks cookies. Go back, refresh the page, and try again.</p>
+        <div class="error-actions">
+            <a class="button" href="{% url 'core:home' %}">Go home</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

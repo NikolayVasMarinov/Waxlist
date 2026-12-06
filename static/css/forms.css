@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Waxlist forms: card shell, fields, choice grids, errors, actions.
+   Markup comes from templates/includes/form_field.html and form_errors.html
+   ========================================================================== */
+
+.form-card {
+    --form-width: 520px;
+    width: min(var(--form-width), calc(100% - 40px)); margin: 56px auto 90px; padding: 36px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow);
+}
+.form-card--md { --form-width: 680px; }
+.form-card--lg { --form-width: 780px; }
+.form-card h1 { margin: 8px 0; font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.1; letter-spacing: -.055em; }
+.form-intro { color: var(--muted); margin: 0 0 26px; }
+.form-bottom { margin: 20px 0 0; text-align: center; color: var(--muted); font-size: .9rem; }
+.form-bottom a { color: var(--accent-dark); font-weight: 750; }
+
+.form-section { min-width: 0; margin: 0; padding: 0; border: 0; }
+.form-section > legend { padding: 0; margin-bottom: 14px; font-size: 1.02rem; font-weight: 800; letter-spacing: -.02em; }
+.form-section + .form-section { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+
+/* ---- Fields ------------------------------------------------------------ */
+.field { min-width: 0; margin: 0 0 18px; padding: 0; border: 0; }
+.field-label { display: block; padding: 0; margin-bottom: 7px; font-size: .9rem; font-weight: 750; }
+.field .required { margin-left: 3px; color: var(--accent); }
+.field-note { margin-left: 8px; color: var(--muted); font-size: .76rem; font-weight: 600; }
+
+.field input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.field select, .field textarea {
+    width: 100%; padding: 12px 13px; border: 1px solid #d8d2c5; border-radius: 10px;
+    background: #fff; color: var(--ink);
+}
+.field textarea { min-height: 125px; resize: vertical; }
+.field select[multiple] { min-height: 170px; }
+.field input[type=file] { width: 100%; padding: 9px; border: 1px dashed #cbc5b7; border-radius: 10px; background: #fff; }
+.field input[type=checkbox] { margin-right: 6px; accent-color: var(--accent); }
+.field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(198, 91, 55, .12);
+}
+.field input:disabled, .field select:disabled, .field textarea:disabled {
+    background: #efeadf; color: var(--muted); cursor: not-allowed;
+}
+.field--error input:not([type=checkbox]):not([type=radio]), .field--error select, .field--error textarea { border-color: #d98f78; }
+
+.field-help { margin-top: 5px; color: var(--muted); font-size: .8rem; }
+.field-help ul { margin: 4px 0 0; padding-left: 18px; }
+
+.errorlist { list-style: none; margin: 6px 0 0; padding: 0; color: var(--danger); font-size: .84rem; font-weight: 600; }
+.form-errors { margin-bottom: 18px; padding: 12px 16px; border: 1px solid #e8c5b9; border-radius: 12px; background: #fff0eb; }
+.form-errors .errorlist { margin: 0; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+
+/* Checkbox lists (for example genres) become a scrollable grid of pills */
+.choice-grid > div {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+    max-height: 250px; overflow: auto; padding: 4px;
+}
+.choice-grid label {
+    display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px;
+    border: 1px solid var(--line); border-radius: 999px; background: #fff;
+    font-size: .86rem; font-weight: 650; cursor: pointer;
+}
+.choice-grid label:has(input:checked) { border-color: var(--accent); background: #fbece5; color: var(--accent-dark); }
+.choice-grid input { margin: 0; }
+
+.form-actions { display: flex; gap: 12px; margin-top: 26px; }
+
+@media (max-width: 600px) {
+    .form-card { padding: 26px 21px; margin-top: 38px; }
+    .field-row { grid-template-columns: 1fr; }
+    .form-actions { flex-direction: column; }
+}

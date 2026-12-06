@@ -1,0 +1,13 @@
+{# One form field: label, widget, help text, errors. Include with field=form.<name> #}
+{% if field.use_fieldset %}
+<fieldset class="field{% if field.errors %} field--error{% endif %}">
+    <legend class="field-label">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true">*</span>{% endif %}</legend>
+    <div class="choice-grid">{{ field }}</div>
+{% else %}
+<div class="field{% if field.errors %} field--error{% endif %}">
+    <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required" aria-hidden="true">*</span>{% endif %}{% if field.field.disabled %}<span class="field-note">can't be changed</span>{% endif %}</label>
+    {{ field }}
+{% endif %}
+    {% if field.help_text %}<div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+    {{ field.errors }}
+{% if field.use_fieldset %}</fieldset>{% else %}</div>{% endif %}

@@ -1,54 +1,60 @@
 {% extends "base.html" %}
 
-{% block title %}{{ page_title }} — Waxlist{% endblock %}
-
-{% block extra_head %}
-<style>
-    .listing-form-page { padding: 55px 0 85px; }
-    .listing-form-card {
-        max-width: 780px; margin: 0 auto; padding: 36px;
-        background: var(--surface); border: 1px solid var(--line);
-        border-radius: 24px; box-shadow: var(--shadow);
-    }
-    .listing-form-card h1 { margin: 7px 0; font-size: clamp(2rem, 5vw, 2.6rem); letter-spacing: -.06em; }
-    .form-intro { color: var(--muted); margin: 0 0 26px; }
-    .listing-form-card form p { margin: 0 0 18px; }
-    .listing-form-card label { display: block; margin-bottom: 7px; font-size: .9rem; font-weight: 750; }
-    .listing-form-card input:not([type=checkbox]), .listing-form-card select, .listing-form-card textarea {
-        width: 100%; padding: 12px 13px; border: 1px solid #d8d2c5; border-radius: 10px;
-        background: white; color: var(--ink); font: inherit;
-    }
-    .listing-form-card textarea { min-height: 125px; resize: vertical; }
-    .listing-form-card input[type=file] { padding: 9px; }
-    .listing-form-card input:focus, .listing-form-card select:focus, .listing-form-card textarea:focus {
-        outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(198,91,55,.12);
-    }
-    .listing-form-card ul.errorlist { color: #a84629; font-size: .84rem; padding-left: 20px; }
-    .listing-form-card .helptext { display: block; margin-top: 5px; color: var(--muted); font-size: .8rem; }
-    .form-actions { display: flex; gap: 11px; margin-top: 25px; }
-    @media(max-width: 600px) { .listing-form-card { padding: 25px 20px; } .form-actions { flex-direction: column; } }
-</style>
-{% endblock %}
+{% block title %}{% if listing %}Edit listing{% else %}List a record{% endif %} — Waxlist{% endblock %}
 
 {% block content %}
-<div class="container listing-form-page">
-    <section class="listing-form-card">
-        <div class="eyebrow">Waxlist marketplace</div>
-        <h1>{{ page_title }}</h1>
-        <p class="form-intro">Add accurate details so other collectors know exactly what you're offering.</p>
+<section class="form-card form-card--lg">
+    <div class="eyebrow">Waxlist marketplace</div>
+    <h1>{% if listing %}Edit listing{% else %}List a record{% endif %}</h1>
+    <p class="form-intro">Add accurate details so other collectors know exactly what you're offering.</p>
 
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <div class="form-actions">
-                <button class="button" type="submit">{{ submit_label|default:"Save listing" }}</button>
-                {% if listing %}
-                    <a class="button button-secondary" href="{{ listing.get_absolute_url }}">Cancel</a>
-                {% else %}
-                    <a class="button button-secondary" href="{% url 'listings:list' %}">Cancel</a>
-                {% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include "includes/form_errors.html" %}
+
+        <fieldset class="form-section">
+            <legend>The record</legend>
+            {% include "includes/form_field.html" with field=form.title %}
+            <div class="field-row">
+                {% if form.artist %}{% include "includes/form_field.html" with field=form.artist %}{% endif %}
+                {% include "includes/form_field.html" with field=form.label %}
             </div>
-        </form>
-    </section>
-</div>
+            <div class="field-row">
+                {% include "includes/form_field.html" with field=form.release_year %}
+                {% include "includes/form_field.html" with field=form.pressing_country %}
+            </div>
+            <div class="field-row">
+                {% include "includes/form_field.html" with field=form.catalogue_number %}
+                {% include "includes/form_field.html" with field=form.price %}
+            </div>
+            {% include "includes/form_field.html" with field=form.genres %}
+        </fieldset>
+
+        <fieldset class="form-section">
+            <legend>Condition and details</legend>
+            <div class="field-row">
+                {% include "includes/form_field.html" with field=form.media_condition %}
+                {% include "includes/form_field.html" with field=form.sleeve_condition %}
+            </div>
+            {% include "includes/form_field.html" with field=form.description %}
+            {% include "includes/form_field.html" with field=form.cover %}
+        </fieldset>
+
+        {% if form.status %}
+            <fieldset class="form-section">
+                <legend>Availability</legend>
+                {% include "includes/form_field.html" with field=form.status %}
+            </fieldset>
+        {% endif %}
+
+        <div class="form-actions">
+            <button class="button" type="submit">{% if listing %}Save changes{% else %}Publish listing{% endif %}</button>
+            {% if listing %}
+                <a class="button button-secondary" href="{{ listing.get_absolute_url }}">Cancel</a>
+            {% else %}
+                <a class="button button-secondary" href="{% url 'listings:list' %}">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
 {% endblock %}

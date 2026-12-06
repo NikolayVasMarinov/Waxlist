@@ -6,104 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Waxlist — a marketplace for records worth keeping.">
     <title>{% block title %}Waxlist — Records worth keeping{% endblock %}</title>
-    <style>
-        :root {
-            --ink: #20231f;
-            --muted: #73776e;
-            --paper: #f5f2e9;
-            --surface: #fffdf7;
-            --line: #e5e0d4;
-            --accent: #c65b37;
-            --accent-dark: #a84629;
-            --olive: #65704d;
-            --radius: 18px;
-            --shadow: 0 18px 50px rgba(40, 35, 25, .08);
-        }
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            margin: 0;
-            background: var(--paper);
-            color: var(--ink);
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            line-height: 1.6;
-        }
-        a { color: inherit; text-decoration: none; }
-        button, input { font: inherit; }
-        .site-header {
-            position: sticky; top: 0; z-index: 20;
-            background: rgba(245, 242, 233, .94);
-            backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(32, 35, 31, .09);
-        }
-        .nav-wrap {
-            width: min(1160px, calc(100% - 40px)); min-height: 76px;
-            margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px;
-        }
-        .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 1.35rem; font-weight: 850; letter-spacing: -.06em; }
-        .brand-mark {
-            width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%;
-            color: #fffaf0; background: var(--accent); font-size: 1rem; box-shadow: 0 5px 12px rgba(198,91,55,.25);
-        }
-        .nav-links { display: flex; align-items: center; gap: 25px; color: #55594f; font-size: .92rem; font-weight: 650; }
-        .nav-links a:hover { color: var(--accent-dark); }
-        .nav-actions { display: flex; align-items: center; gap: 10px; }
-        .nav-user { color: var(--muted); font-size: .88rem; white-space: nowrap; }
-        .button {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            border: 1px solid transparent; border-radius: 999px; padding: 11px 19px;
-            background: var(--accent); color: white; font-weight: 750; font-size: .91rem;
-            cursor: pointer; transition: .18s ease; line-height: 1.2;
-        }
-        .button:hover { background: var(--accent-dark); transform: translateY(-1px); }
-        .button-secondary { background: transparent; color: var(--ink); border-color: #cbc5b7; }
-        .button-secondary:hover { background: #ebe6da; color: var(--ink); }
-        .button-small { padding: 9px 15px; font-size: .84rem; }
-        .nav-form { margin: 0; }
-        .messages { width: min(1160px, calc(100% - 40px)); margin: 18px auto 0; }
-        .message { padding: 12px 16px; border-radius: 12px; margin-bottom: 9px; font-size: .93rem; border: 1px solid var(--line); background: var(--surface); }
-        .message.success { border-color: #cbd8bd; background: #eff4e9; color: #405333; }
-        .message.error { border-color: #e8c5b9; background: #fff0eb; color: #8d3c27; }
-        .message.warning { border-color: #e8d6a8; background: #fff8e6; color: #755c1f; }
-        .message.info { border-color: #c9d7dc; background: #eef5f7; color: #365b68; }
-        main { min-height: 65vh; }
-        .container { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
-        .site-footer { margin-top: 90px; border-top: 1px solid var(--line); }
-        .footer-inner { width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 38px; display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: .85rem; }
-        .form-card { width: min(520px, calc(100% - 40px)); margin: 64px auto 90px; padding: 38px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
-        .eyebrow { color: var(--accent-dark); text-transform: uppercase; letter-spacing: .14em; font-size: .72rem; font-weight: 850; }
-        .form-card h1 { margin: 8px 0 8px; font-size: clamp(2rem, 5vw, 2.65rem); line-height: 1.1; letter-spacing: -.055em; }
-        .form-intro { color: var(--muted); margin: 0 0 25px; }
-        .form-card form p { margin: 0 0 17px; }
-        .form-card label { display: block; font-size: .88rem; font-weight: 700; margin-bottom: 6px; }
-        .form-card input:not([type=checkbox]), .form-card select, .form-card textarea {
-            width: 100%; padding: 12px 13px; border: 1px solid #d8d2c5; border-radius: 10px;
-            background: #fff; color: var(--ink); outline: none;
-        }
-        .form-card input:focus, .form-card textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(198,91,55,.12); }
-        .form-card .helptext, .form-card ul.helptext { display: block; color: var(--muted); font-size: .78rem; margin-top: 5px; }
-        .form-card ul { padding-left: 20px; color: #9a432c; font-size: .83rem; }
-        .form-card .button { width: 100%; margin-top: 8px; }
-        .form-bottom { margin: 20px 0 0; text-align: center; color: var(--muted); font-size: .9rem; }
-        .form-bottom a { color: var(--accent-dark); font-weight: 750; }
-        @media (max-width: 760px) {
-            .nav-wrap { flex-wrap: wrap; padding: 13px 0; gap: 13px; }
-            .nav-links { order: 3; width: 100%; justify-content: center; gap: 20px; padding-bottom: 4px; }
-            .nav-actions { margin-left: auto; }
-            .nav-user { display: none; }
-            .footer-inner { flex-direction: column; }
-        }
-        @media (max-width: 440px) {
-            .nav-wrap, .container, .messages, .footer-inner { width: min(100% - 28px, 1160px); }
-            .nav-links { gap: 14px; font-size: .82rem; }
-            .nav-actions { gap: 6px; }
-            .button-small { padding: 8px 11px; font-size: .78rem; }
-            .form-card { padding: 27px 22px; margin-top: 38px; }
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+    <link rel="stylesheet" href="{% static 'css/listings.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+
 <header class="site-header">
     <nav class="nav-wrap" aria-label="Main navigation">
         <a class="brand" href="{% url 'core:home' %}">
@@ -112,26 +22,45 @@
         </a>
 
         <div class="nav-links">
-            <a href="{% url 'core:home' %}">Home</a>
-            <a href="{% url 'listings:list' %}">Browse records</a>
+            <a href="{% url 'core:home' %}"{% if request.resolver_match.view_name == 'core:home' %} aria-current="page"{% endif %}>Home</a>
+            <a href="{% url 'listings:list' %}"{% if request.resolver_match.view_name == 'listings:list' %} aria-current="page"{% endif %}>Browse records</a>
             <a href="{% url 'core:home' %}#how-it-works">How it works</a>
+            {# TODO: add the Artists link here once the catalog URLs exist #}
         </div>
 
         <div class="nav-actions">
             {% if user.is_authenticated %}
-                <span class="nav-user">Hi, {{ user.username }}</span>
-                {% if not user.is_seller %}
+                {% if user.is_seller %}
+                    <a class="button button-small" href="{% url 'listings:create' %}">Sell a record</a>
+                {% else %}
                     <form class="nav-form" method="post" action="{% url 'accounts:become_seller' %}">
                         {% csrf_token %}
                         <button class="button button-small" type="submit">Become a seller</button>
                     </form>
-                {% else %}
-                    <span class="button button-small" style="background:var(--olive);cursor:default;">Seller</span>
                 {% endif %}
-                <form class="nav-form" method="post" action="{% url 'accounts:logout' %}">
-                    {% csrf_token %}
-                    <button class="button button-secondary button-small" type="submit">Log out</button>
-                </form>
+
+                <details class="user-menu">
+                    <summary>
+                        <span class="user-avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+                        <span class="user-name">{{ user.username }}</span>
+                    </summary>
+                    <div class="user-menu-panel">
+                        <div class="user-menu-head">
+                            <span>Signed in as {{ user.username }}</span>
+                            {% if user.is_seller %}<span class="seller-badge">Seller</span>{% endif %}
+                        </div>
+                        <a href="{% url 'accounts:detail' username=user.username %}">My profile</a>
+                        <a href="{% url 'accounts:edit' %}">Edit profile</a>
+                        {% if user.is_seller %}
+                            <a href="{% url 'listings:my_listings' %}">My listings</a>
+                        {% endif %}
+                        {# TODO: add Inbox and Favourites links here once those URLs exist #}
+                        <form method="post" action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">Log out</button>
+                        </form>
+                    </div>
+                </details>
             {% else %}
                 <a class="button button-secondary button-small" href="{% url 'accounts:login' %}">Log in</a>
                 <a class="button button-small" href="{% url 'accounts:register' %}">Join Waxlist</a>
@@ -148,7 +77,7 @@
     </div>
 {% endif %}
 
-<main>
+<main id="main">
     {% block content %}{% endblock %}
 </main>
 

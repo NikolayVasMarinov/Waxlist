@@ -1,0 +1,4 @@
+{# Errors that belong to the whole form, not one field. Include with form=form #}
+{% if form.non_field_errors %}
+    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+{% endif %}
