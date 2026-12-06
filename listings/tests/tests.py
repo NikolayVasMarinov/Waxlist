@@ -1,8 +1,9 @@
+from django.db.models import Model
 from django.test import TestCase
 from django.urls import reverse
 
 from listings.models import Listing
-from testutils.helpers import make_seller, make_user, make_collector, make_listing, make_artist, make_genre
+from testutils.helpers import make_seller, make_user, make_collector, make_listing, make_artist, make_genre, make_image
 
 
 class ListingsTests(TestCase):
@@ -57,3 +58,84 @@ class ListingsTests(TestCase):
 
                 self.assertEqual(response.status_code, 200)
                 self.assertCountEqual(response.context["listings"], expected_listings)
+
+    def test_non_owner_cannot_edit_listing(self):
+        listing = make_listing(title="Original Title", seller=self.seller, artist=make_artist(seller=self.seller), genre=make_genre())
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("listings:edit", kwargs={"pk": listing.pk}),
+            data={
+                "title": "New Title",
+                "release_year": 1950,
+                "media_condition": "VG+",
+                "sleeve_condition": "VG+",
+                "price": 10.00,
+                "genres": [listing.genres.first().pk],
+                "status": listing.status,
+                "cover": make_image()
+            }
+        )
+
+        listing.refresh_from_db()
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(listing.title, "Original Title")
+
+    def test_owner_can_edit_listing(self):
+        listing = make_listing(title="Original Title", seller=self.seller, artist=make_artist(seller=self.seller),
+                               genre=make_genre())
+        self.client.force_login(self.seller)
+        response = self.client.post(
+            reverse("listings:edit", kwargs={"pk": listing.pk}),
+            data={
+                "title": "New Title",
+                "release_year": 1950,
+                "media_condition": "VG+",
+                "sleeve_condition": "VG+",
+                "price": 10.00,
+                "genres": [listing.genres.first().pk],
+                "status": listing.status,
+                "cover": make_image()
+            }
+        )
+
+        listing.refresh_from_db()
+
+        self.assertRedirects(response, reverse("listings:detail", kwargs={"pk": listing.pk}))
+        self.assertEqual(listing.title, "New Title")
+
+    def test_non_owner_cannot_delete_listing(self):
+        listing = make_listing(seller=self.seller, artist=make_artist(seller=self.seller), genre=make_genre())
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("listings:delete", kwargs={"pk": listing.pk})
+        )
+
+        listing.refresh_from_db()
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Listing.objects.filter(pk=listing.pk).exists())
+
+    def test_owner_can_delete_listing(self):
+        listing = make_listing(seller=self.seller, artist=make_artist(seller=self.seller), genre=make_genre())
+        self.client.force_login(self.seller)
+        response = self.client.post(
+            reverse("listings:delete", kwargs={"pk": listing.pk})
+        )
+
+        self.assertRedirects(response, reverse("listings:my_listings"))
+        self.assertFalse(Listing.objects.filter(pk=listing.pk).exists())
+
+    def test_owner_can_open_hidden_listing(self):
+        listing = make_listing(seller=self.seller, artist=make_artist(seller=self.seller), genre=make_genre(), status=Listing.StatusChoices.HIDDEN)
+        self.client.force_login(self.seller)
+        response = self.client.get(reverse("listings:detail", kwargs={"pk": listing.pk}))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_non_owner_cannot_open_hidden_listing(self):
+        listing = make_listing(seller=self.seller, artist=make_artist(seller=self.seller), genre=make_genre(), status=Listing.StatusChoices.HIDDEN)
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("listings:detail", kwargs={"pk": listing.pk}))
+
+        self.assertEqual(response.status_code, 404)

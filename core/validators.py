@@ -1,6 +1,8 @@
 from datetime import datetime
 from django.core.exceptions import ValidationError
+from django.db.models.fields.files import FieldFile
 from django.utils.text import slugify
+from django.core.files.uploadedfile import UploadedFile
 
 
 def validate_year(year: int):
@@ -10,8 +12,9 @@ def validate_year(year: int):
         raise ValidationError(f"Vinyl can't be from the future")
 
 def validate_file_size(file):
-    if file.size > 2 * 1024 * 1024:
-        raise ValidationError("File size must be less than 2MB")
+    if isinstance(file, UploadedFile) or (isinstance(file, FieldFile) and not file._committed):
+        if file.size > 2 * 1024 * 1024:
+            raise ValidationError("File size must be less than 2MB")
 
 def validate_slug(name, model, pk=None):
     candidate_slug = slugify(name)
