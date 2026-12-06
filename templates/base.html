@@ -1,4 +1,4 @@
-{% load static %}
+{% load static inquiry_tag %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,6 +30,7 @@
 
         <div class="nav-actions">
             {% if user.is_authenticated %}
+                {% if user.is_seller %}{% unread_inquiry_count user as unread_count %}{% endif %}
                 {% if user.is_seller %}
                     <a class="button button-small" href="{% url 'listings:create' %}">Sell a record</a>
                 {% else %}
@@ -41,7 +42,7 @@
 
                 <details class="user-menu">
                     <summary>
-                        <span class="user-avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+                        <span class="user-avatar{% if unread_count %} user-avatar--alert{% endif %}" aria-hidden="true">{{ user.username|first|upper }}</span>
                         <span class="user-name">{{ user.username }}</span>
                     </summary>
                     <div class="user-menu-panel">
@@ -54,8 +55,10 @@
                         <a href="{% url 'accounts:password_change' %}">Change password</a>
                         {% if user.is_seller %}
                             <a href="{% url 'listings:my_listings' %}">My listings</a>
+                            <a href="{% url 'inquiries:inbox' %}">Inbox{% if unread_count %}<span class="nav-badge" aria-label="{{ unread_count }} unread">{{ unread_count }}</span>{% endif %}</a>
                         {% endif %}
-                        {# TODO: add Inbox and Favourites links here once those URLs exist #}
+                        <a href="{% url 'inquiries:my_inquiries' %}">My inquiries</a>
+                        {# TODO: add the Favourites link here once that URL exists #}
                         <form method="post" action="{% url 'accounts:logout' %}">
                             {% csrf_token %}
                             <button type="submit">Log out</button>

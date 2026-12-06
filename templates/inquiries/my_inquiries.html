@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My inquiries — Waxlist{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/inquiries.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container page">
+    <header class="page-heading">
+        <div>
+            <div class="eyebrow">Your account</div>
+            <h1>My inquiries</h1>
+            <p class="page-subtitle">Messages you've sent to sellers.</p>
+        </div>
+        <a class="button button-secondary" href="{% url 'listings:list' %}">Browse records</a>
+    </header>
+
+    {% if inquiries %}
+        <ul class="inquiry-list">
+            {% for inquiry in inquiries %}
+                <li class="inquiry-card">
+                    <div class="inquiry-head">
+                        <div>
+                            {% if inquiry.listing.status == "H" %}
+                                <span class="inquiry-sender">{{ inquiry.listing.title }}</span>
+                            {% else %}
+                                <a class="inquiry-sender" href="{{ inquiry.listing.get_absolute_url }}">{{ inquiry.listing.title }}</a>
+                            {% endif %}
+                            <span class="inquiry-meta">
+                                {% if inquiry.is_read %}Seen by the seller{% else %}Not seen yet{% endif %}
+                            </span>
+                        </div>
+                        <div class="inquiry-side">
+                            {% if inquiry.listing.status == "S" %}
+                                <span class="status-pill status-sold">Sold</span>
+                            {% elif inquiry.listing.status == "H" %}
+                                <span class="status-pill status-hidden">Hidden</span>
+                            {% endif %}
+                            <time datetime="{{ inquiry.created_at|date:'c' }}" title="{{ inquiry.created_at|date:'j M Y, H:i' }}">{{ inquiry.created_at|timesince }} ago</time>
+                        </div>
+                    </div>
+                    <p class="inquiry-message">{{ inquiry.message|linebreaksbr }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+        {% include "includes/pagination.html" %}
+    {% else %}
+        <div class="empty-state">
+            <h2>You haven't sent any inquiries.</h2>
+            <p>Found a record you like? Open it and use "Make an inquiry" to message the seller.</p>
+            <a class="button" href="{% url 'listings:list' %}">Browse records</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

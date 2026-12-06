@@ -57,13 +57,14 @@
 
             <div class="seller-panel">
                 Listed by <a href="{% url 'accounts:detail' username=listing.seller.username %}">{{ listing.seller.username }}</a>
-                <div class="favourite-count">{{ favourite_count }} collector{{ favourite_count|pluralize }} favourited this record</div>
+                {% if favourite_count %}<div class="favourite-count">{{ favourite_count }} collector{{ favourite_count|pluralize }} favourited this record</div>{% endif %}
             </div>
 
             {% if request.user == listing.seller %}
                 <div class="owner-actions">
                     <a class="button button-secondary" href="{% url 'listings:edit' pk=listing.pk %}">Edit listing</a>
                     <a class="button button-secondary" href="{% url 'listings:delete' pk=listing.pk %}">Delete listing</a>
+                    <a class="button button-secondary" href="{% url 'inquiries:inbox' %}">Inbox</a>
                     {% if listing.status == "A" %}
                         <form class="inline-form" method="post" action="{% url 'listings:mark_sold' pk=listing.pk %}">
                             {% csrf_token %}
@@ -73,35 +74,22 @@
                 </div>
             {% elif listing.status == "A" and request.user.is_authenticated %}
 
-                <details class="inquiry-panel"
-                         {% if show_inquiry_form %}open{% endif %}>
-
-                    <summary class="button button-secondary">
-                        Make an inquiry
-                    </summary>
-
-                    <form method="post"
-                          action="{% url 'inquiries:create' listing_pk=listing.pk %}">
-
+                <details class="inquiry-panel"{% if show_inquiry_form %} open{% endif %}>
+                    <summary class="button">Make an inquiry</summary>
+                    <form class="inquiry-form" method="post" action="{% url 'inquiries:create' listing_pk=listing.pk %}">
                         {% csrf_token %}
-
-                        {{ inquiry_form.non_field_errors }}
-
-                        <div class="form-group">
-                            {{ inquiry_form.message.label_tag }}
-
-                            {{ inquiry_form.message }}
-
-                            {{ inquiry_form.message.errors }}
+                        {% include "includes/form_errors.html" with form=inquiry_form %}
+                        {% include "includes/form_field.html" with field=inquiry_form.message %}
+                        <p class="field-help">The seller will see your username and email address so they can reply.</p>
+                        <div class="form-actions">
+                            <button type="submit" class="button">Send inquiry</button>
                         </div>
-
-                        <button type="submit" class="button">
-                            Send inquiry
-                        </button>
-
                     </form>
-
                 </details>
+
+            {% elif listing.status == "S" %}
+
+                <p class="favourite-count">This record has been sold.</p>
 
             {% elif listing.status == "A" %}
 

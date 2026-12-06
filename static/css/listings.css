@@ -55,6 +55,15 @@ a.listing-card:hover, article.listing-card:hover { transform: translateY(-3px); 
 .inline-form { display: inline; }
 .favourite-count { color: var(--muted); font-size: .88rem; margin-top: 13px; }
 
+/* ---- Inquiry panel on the detail page ---------------------------------- */
+.inquiry-panel { margin-top: 22px; }
+.inquiry-panel summary { width: fit-content; list-style: none; cursor: pointer; }
+.inquiry-panel summary::-webkit-details-marker { display: none; }
+.inquiry-panel[open] summary { margin-bottom: 14px; }
+.inquiry-form { padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+.inquiry-form .field-help { margin: -8px 0 0; }
+.inquiry-form .form-actions { margin-top: 16px; }
+
 /* ---- Delete confirmation ---------------------------------------------- */
 .delete-card { max-width: 650px; margin: 65px auto 90px; padding: 36px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
 .delete-card h1 { margin: 8px 0 12px; font-size: clamp(2rem, 5vw, 2.6rem); letter-spacing: -.06em; }

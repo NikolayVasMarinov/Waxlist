@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete inquiry — Waxlist{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/inquiries.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="delete-card">
+        <div class="eyebrow">Inbox</div>
+        <h1>Delete this inquiry?</h1>
+        <p>This permanently removes the message from your inbox. The collector isn't notified.</p>
+
+        <blockquote class="inquiry-quote">
+            <p class="inquiry-quote-meta">From {{ inquiry.sender.username }} about {{ inquiry.listing.title }}</p>
+            {{ inquiry.message|linebreaksbr }}
+        </blockquote>
+
+        <form method="post" class="delete-actions">
+            {% csrf_token %}
+            <button class="button button-danger" type="submit">Yes, delete inquiry</button>
+            <a class="button button-secondary" href="{% url 'inquiries:inbox' %}">Cancel</a>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -159,3 +159,14 @@ main { min-height: 65vh; }
     html { scroll-behavior: auto; }
     * { transition: none !important; }
 }
+
+/* ---- Inbox indicators (account menu) ----------------------------------- */
+.user-avatar { position: relative; }
+.user-avatar--alert::after {
+    content: ""; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px;
+    border-radius: 50%; background: #e0a82e; border: 2px solid var(--paper);
+}
+.nav-badge {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 8px; padding: 0 6px;
+    border-radius: 999px; background: var(--accent); color: #fff; font-size: .72rem; font-weight: 800; line-height: 1;
+}

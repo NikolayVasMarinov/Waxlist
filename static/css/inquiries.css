@@ -1,0 +1,30 @@
+/* Inquiry pages: seller inbox, "My inquiries", delete confirmation. */
+
+.inquiry-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.inquiry-card {
+    padding: 20px 22px; background: var(--surface);
+    border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 16px;
+}
+.inquiry-card--unread { border-left-color: var(--accent); }
+.inquiry-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.inquiry-sender { font-weight: 800; letter-spacing: -.02em; }
+.inquiry-sender:hover { color: var(--accent-dark); }
+.inquiry-meta { display: block; color: var(--muted); font-size: .88rem; }
+.inquiry-meta a { color: var(--accent-dark); font-weight: 700; }
+.inquiry-side { display: flex; align-items: center; gap: 10px; flex-shrink: 0; color: var(--muted); font-size: .82rem; }
+.inquiry-message { margin: 14px 0 0; color: #3c4039; overflow-wrap: anywhere; }
+.inquiry-contact { margin: 10px 0 0; color: var(--muted); font-size: .85rem; }
+.inquiry-contact a { color: var(--accent-dark); font-weight: 700; }
+.inquiry-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.inquiry-actions form { margin: 0; }
+
+.inquiry-quote {
+    margin: 18px 0; padding: 14px 18px; border-left: 4px solid var(--accent);
+    border-radius: 0 12px 12px 0; background: #f4efe3; color: #3c4039; overflow-wrap: anywhere;
+}
+.inquiry-quote-meta { margin: 0 0 6px; color: var(--muted); font-size: .84rem; }
+
+@media (max-width: 600px) {
+    .inquiry-head { flex-direction: column; gap: 8px; }
+    .inquiry-actions .button { flex: 1 1 auto; }
+}
