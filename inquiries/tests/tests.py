@@ -100,6 +100,8 @@ class InquiryTests(TestCase):
 
         response = self.client.post(reverse("inquiries:mark_read", kwargs={"pk": inquiry.pk}))
 
+        inquiry.refresh_from_db()
+
         self.assertEqual(response.status_code, 404)
         self.assertFalse(inquiry.is_read)
 

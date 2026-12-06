@@ -92,7 +92,7 @@ class InquiryDeleteView(SellerRequiredMixin, PermissionRequiredMixin, DeleteView
 
     model = Inquiry
     success_url = reverse_lazy("inquiries:inbox")
-    template_name = "inquiries/delete_inquiry.html"
+    template_name = "inquiries/inquiry_confirm_delete.html"
 
     def get_queryset(self):
         return Inquiry.objects.filter(listing__seller=self.request.user)

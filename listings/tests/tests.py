@@ -19,16 +19,24 @@ class ListingsTests(TestCase):
         self.assertRedirects(response, reverse("accounts:login") + "?next=" + reverse("listings:my_listings"))
 
     def test_collector_cannot_open_my_listings(self):
-        self.client.force_login(self.user)
+        self.client.force_login(self.collector)
         response = self.client.get(reverse("listings:my_listings"))
 
         self.assertEqual(response.status_code, 403)
 
     def test_seller_can_open_my_listings(self):
         self.client.force_login(self.seller)
+        second_seller = make_seller(username="second_seller", email="second_seller@example.com")
+
+        genre = make_genre()
+        artist = make_artist(seller=self.seller)
+        first = make_listing(seller=self.seller, artist=artist, genre=genre)
+        second = make_listing(seller=second_seller, artist=artist, genre=genre)
+
         response = self.client.get(reverse("listings:my_listings"))
 
         self.assertEqual(response.status_code, 200)
+        self.assertCountEqual(response.context["listings"], [first])
 
     def test_seller_can_filter_listings_by_status(self):
         self.client.force_login(self.seller)
@@ -61,7 +69,8 @@ class ListingsTests(TestCase):
 
     def test_non_owner_cannot_edit_listing(self):
         listing = make_listing(title="Original Title", seller=self.seller, artist=make_artist(seller=self.seller), genre=make_genre())
-        self.client.force_login(self.user)
+        second_seller = make_seller(username="second_seller", email="second_seller@example.com")
+        self.client.force_login(second_seller)
         response = self.client.post(
             reverse("listings:edit", kwargs={"pk": listing.pk}),
             data={
@@ -106,7 +115,8 @@ class ListingsTests(TestCase):
 
     def test_non_owner_cannot_delete_listing(self):
         listing = make_listing(seller=self.seller, artist=make_artist(seller=self.seller), genre=make_genre())
-        self.client.force_login(self.user)
+        second_seller = make_seller(username="second_seller", email="second_seller@example.com")
+        self.client.force_login(second_seller)
         response = self.client.post(
             reverse("listings:delete", kwargs={"pk": listing.pk})
         )
