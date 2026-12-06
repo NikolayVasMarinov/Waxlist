@@ -2,9 +2,9 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView, PasswordChangeDoneView
 from django.shortcuts import redirect
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, UpdateView, DetailView
 
@@ -92,3 +92,11 @@ class EditProfileView(LoginRequiredMixin, UpdateView):
             "accounts:detail",
             kwargs={"username": self.request.user.username}
         )
+
+class AccountPasswordChangeView(LoginRequiredMixin, PasswordChangeView):
+    template_name = "accounts/password_change.html"
+    success_url = reverse_lazy("accounts:password_change_done")
+
+class AccountPasswordChangeDoneView(LoginRequiredMixin, PasswordChangeDoneView):
+    template_name = "accounts/password_change_done.html"
+    success_url = reverse_lazy("accounts:detail")

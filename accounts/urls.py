@@ -1,7 +1,7 @@
 from django.urls import path, include
 
 from accounts.views import UserRegisterView, UserLoginView, UserLogoutView, BecomeASellerView, ProfileDetailView, \
-    EditProfileView
+    EditProfileView, AccountPasswordChangeView, AccountPasswordChangeDoneView
 
 app_name = "accounts"
 
@@ -12,6 +12,10 @@ urlpatterns = [
     path("become-seller/", BecomeASellerView.as_view(), name="become_seller"),
     path("profile/", include([
         path("edit/", EditProfileView.as_view(), name="edit"),
+        path("password/change/", include([
+            path("", AccountPasswordChangeView.as_view(), name="password_change"),
+            path("done/", AccountPasswordChangeDoneView.as_view(), name="password_change_done")
+        ])),
         path("<str:username>/", ProfileDetailView.as_view(), name="detail"),
     ]))
 ]

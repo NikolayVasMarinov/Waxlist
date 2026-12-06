@@ -51,6 +51,7 @@
                         </div>
                         <a href="{% url 'accounts:detail' username=user.username %}">My profile</a>
                         <a href="{% url 'accounts:edit' %}">Edit profile</a>
+                        <a href="{% url 'accounts:password_change' %}">Change password</a>
                         {% if user.is_seller %}
                             <a href="{% url 'listings:my_listings' %}">My listings</a>
                         {% endif %}

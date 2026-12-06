@@ -34,5 +34,6 @@
             <a class="button button-secondary" href="{% url 'accounts:detail' username=request.user.username %}">Cancel</a>
         </div>
     </form>
+    <p class="form-bottom"><a href="{% url 'accounts:password_change' %}">Change password</a></p>
 </section>
 {% endblock %}
