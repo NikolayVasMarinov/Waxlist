@@ -21,3 +21,9 @@ class AppUserChangeForm(EmailExistsMixin, forms.ModelForm):
     class Meta:
         model = UserModel
         fields = ("email", "first_name", "avatar", "bio", "city", "country", "username")
+        widgets = {
+            "bio": forms.Textarea(attrs={"placeholder": "Tell other collectors about yourself"}),
+        }
+        help_texts = {
+            "first_name": "What other users see."
+        }
