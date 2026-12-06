@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django.contrib.auth import get_user_model
 
@@ -13,6 +14,10 @@ class AppUserCreationForm(EmailExistsMixin, UserCreationForm):
 
 
 class AppUserChangeForm(EmailExistsMixin, UserChangeForm):
-    class Meta(UserChangeForm.Meta):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].disabled = True
+
+    class Meta(forms.ModelForm):
         model = UserModel
-        fields = ("email", "first_name", "avatar", "bio", "city", "country")
+        fields = ("email", "first_name", "avatar", "bio", "city", "country", "username")

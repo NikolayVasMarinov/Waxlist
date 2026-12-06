@@ -7,6 +7,7 @@ class ListingCreateForm(forms.ModelForm):
     class Meta:
         model = Listing
         exclude = ["created_at", "updated_at", "favourited_by", "seller", "status"]
+        widgets = {"genres": forms.CheckboxSelectMultiple}
 
     def clean_genres(self):
         genres = self.cleaned_data.get("genres")
@@ -15,5 +16,9 @@ class ListingCreateForm(forms.ModelForm):
         return genres
 
 class ListingUpdateForm(ListingCreateForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["artist"].disabled = True
+
     class Meta(ListingCreateForm.Meta):
-        exclude = ["created_at", "updated_at", "favourited_by", "seller", "artist"]
+        exclude = ["created_at", "updated_at", "favourited_by", "seller"]
