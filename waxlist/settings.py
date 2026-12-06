@@ -222,6 +222,7 @@ CELERY_BROKER_URL = env(
     "CELERY_BROKER_URL",
     default="redis://localhost:6379/0"
 )
+#Start celery worker command (local testing): celery -A waxlist worker -l INFO --pool=solo
 
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_SERIALIZER = "json"

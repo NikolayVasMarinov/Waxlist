@@ -76,7 +76,6 @@ class ProfileDetailView(DetailView):
         else:
             context["listings"] = listings.active()
 
-        context["listings"] = listings
         return context
 
 class EditProfileView(LoginRequiredMixin, UpdateView):

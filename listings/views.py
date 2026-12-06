@@ -114,7 +114,7 @@ class MarkAsSoldView(ListingOwnerRequiredMixin, SingleObjectMixin, View):
 
         return redirect(listing.get_absolute_url())
 
-class MyListingsView(ListingOwnerRequiredMixin, ListView):
+class MyListingsView(SellerRequiredMixin, ListView):
     model = Listing
     context_object_name = "listings"
     template_name = "listings/my_listings.html"

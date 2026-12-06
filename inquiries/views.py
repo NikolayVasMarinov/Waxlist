@@ -17,10 +17,10 @@ from listings.models import Listing
 # Create your views here.
 class InquiryCreateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin, CreateView):
     permission_required = "inquiries.add_inquiry"
-    raise_exception = True
 
     model = Inquiry
     form_class = InquiryForm
+    template_name = "listings/detail.html"
 
     def get_success_url(self):
         return self.object.listing.get_absolute_url()
@@ -59,7 +59,6 @@ class InquiryCreateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesT
 
 class InboxView(SellerRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = "inquiries.view_inquiry"
-    raise_exception = True
 
     model = Inquiry
     template_name = "inquiries/inbox.html"
@@ -74,7 +73,6 @@ class InboxView(SellerRequiredMixin, PermissionRequiredMixin, ListView):
 
 class MarkInquiryReadView(SellerRequiredMixin, PermissionRequiredMixin, SingleObjectMixin, View):
     permission_required = "inquiries.change_inquiry"
-    raise_exception = True
 
     model = Inquiry
     http_method_names = ["post"]
@@ -91,10 +89,10 @@ class MarkInquiryReadView(SellerRequiredMixin, PermissionRequiredMixin, SingleOb
 
 class InquiryDeleteView(SellerRequiredMixin, PermissionRequiredMixin, DeleteView):
     permission_required = "inquiries.delete_inquiry"
-    raise_exception = True
 
     model = Inquiry
     success_url = reverse_lazy("inquiries:inbox")
+    template_name = "inquiries/delete_inquiry.html"
 
     def get_queryset(self):
         return Inquiry.objects.filter(listing__seller=self.request.user)
@@ -108,7 +106,6 @@ class InquiryDeleteView(SellerRequiredMixin, PermissionRequiredMixin, DeleteView
 
 class MyInquiresView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = "inquiries.view_inquiry"
-    raise_exception = True
 
     model = Inquiry
     template_name = "inquiries/my_inquiries.html"
