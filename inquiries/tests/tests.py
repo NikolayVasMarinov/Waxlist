@@ -53,3 +53,80 @@ class InquiryTests(TestCase):
         self.assertFalse(Inquiry.objects.filter(message="").exists())
         self.assertTrue("message" in response.context["form"].errors)
 
+    def test_seller_can_only_see_inquiries_for_own_listings(self):
+        self.client.force_login(self.seller)
+        first = make_inquiry(listing=self.listing, sender=self.collector)
+
+        second_seller = make_seller(username="second_seller", email="second_seller@example.com")
+        second_listing = make_listing(seller=second_seller, genre=self.listing.genres.first(), artist=self.listing.artist)
+        second = make_inquiry(listing=second_listing, sender=self.collector)
+
+        response = self.client.get(reverse("inquiries:inbox"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertCountEqual(response.context["inquiries"], [first])
+
+    def test_collector_can_only_see_their_own_inquiries(self):
+        self.client.force_login(self.collector)
+        first = make_inquiry(listing=self.listing, sender=self.collector)
+
+        second_collector = make_collector(username="second_collector", email="second_collector@example.com")
+        second = make_inquiry(listing=self.listing, sender=second_collector)
+
+        response = self.client.get(reverse("inquiries:my_inquiries"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertCountEqual(response.context["inquiries"], [first])
+
+    def test_seller_can_mark_own_inquiry_as_read(self):
+        self.client.force_login(self.seller)
+        inquiry = make_inquiry(listing=self.listing, sender=self.collector)
+
+        self.assertFalse(inquiry.is_read)
+
+        response = self.client.post(reverse("inquiries:mark_read", kwargs={"pk": inquiry.pk}))
+
+        inquiry.refresh_from_db()
+
+        self.assertRedirects(response, reverse("inquiries:inbox"))
+        self.assertTrue(inquiry.is_read)
+
+    def test_seller_cannot_mark_other_inquiry_as_read(self):
+        second_seller = make_seller(username="second_seller", email="second_seller@example.com")
+        self.client.force_login(second_seller)
+        inquiry = make_inquiry(listing=self.listing, sender=self.collector)
+
+        self.assertFalse(inquiry.is_read)
+
+        response = self.client.post(reverse("inquiries:mark_read", kwargs={"pk": inquiry.pk}))
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(inquiry.is_read)
+
+    def test_seller_deletes_received_inquiry(self):
+        self.client.force_login(self.seller)
+        inquiry = make_inquiry(listing=self.listing, sender=self.collector)
+
+        response = self.client.post(reverse("inquiries:delete", kwargs={"pk": inquiry.pk}))
+
+        self.assertRedirects(response, reverse("inquiries:inbox"))
+        self.assertFalse(Inquiry.objects.filter(pk=inquiry.pk).exists())
+
+    def test_seller_cannot_delete_other_inquiry(self):
+        second_seller = make_seller(username="second_seller", email="second_seller@example.com")
+        self.client.force_login(second_seller)
+        inquiry = make_inquiry(listing=self.listing, sender=self.collector)
+
+        response = self.client.post(reverse("inquiries:delete", kwargs={"pk": inquiry.pk}))
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Inquiry.objects.filter(pk=inquiry.pk).exists())
+
+    def test_get_request_for_mark_as_read_gets_405(self):
+        self.client.force_login(self.seller)
+        inquiry = make_inquiry(listing=self.listing, sender=self.collector)
+
+        response = self.client.get(reverse("inquiries:mark_read", kwargs={"pk": inquiry.pk}))
+
+        self.assertEqual(response.status_code, 405)
+

@@ -96,9 +96,9 @@ def make_listing(seller: User, artist: Artist, genre: Genre, label: Label | None
 
     return listing
 
-def make_inquiry(seller: User, listing: Listing, **kwargs) -> Inquiry:
+def make_inquiry(sender: User, listing: Listing, **kwargs) -> Inquiry:
     defaults = {
-        "seller": seller,
+        "sender": sender,
         "listing": listing,
         "message": "Test message",
     }
