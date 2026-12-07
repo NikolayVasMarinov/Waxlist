@@ -45,8 +45,11 @@
                     <p class="inquiry-message">{{ inquiry.message|linebreaksbr }}</p>
                     {% if not inquiry.is_read %}
                         <div class="inquiry-actions inquiry-actions--manage">
-                            <details class="inquiry-editor" {% if inquiry.pk == editing_inquiry_id %}open{% endif %}>
-                                <summary class="button button-secondary button-small">Edit inquiry</summary>
+                            <details class="inquiry-menu" {% if inquiry.pk == editing_inquiry_id %}open{% endif %}>
+                                <summary class="button button-secondary button-small">Manage inquiry</summary>
+                                <div class="inquiry-menu-panel">
+                                    <details class="inquiry-editor" {% if inquiry.pk == editing_inquiry_id %}open{% endif %}>
+                                        <summary class="inquiry-menu-option">Edit inquiry</summary>
                                 <form method="post" action="{% url 'inquiries:edit' pk=inquiry.pk %}" class="inquiry-edit-form">
                                     {% csrf_token %}
                                     <div class="field{% if inquiry.pk == editing_inquiry_id and form.errors %} field--error{% endif %}">
@@ -62,8 +65,10 @@
                                         <a class="button button-secondary button-small" href="{% url 'inquiries:my_inquiries' %}">Cancel</a>
                                     </div>
                                 </form>
+                                    </details>
+                                    <a class="inquiry-menu-option inquiry-menu-withdraw" href="{% url 'inquiries:withdraw' pk=inquiry.pk %}">Withdraw inquiry</a>
+                                </div>
                             </details>
-                            <a class="button button-secondary button-small" href="{% url 'inquiries:withdraw' pk=inquiry.pk %}">Withdraw inquiry</a>
                         </div>
                     {% else %}
                         <p class="inquiry-meta inquiry-read-note">Read inquiries can no longer be edited or withdrawn.</p>

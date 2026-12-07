@@ -50,7 +50,7 @@
                             <span>Signed in as {{ user.username }}</span>
                             {% if user.is_seller %}<span class="seller-badge">Seller</span>{% endif %}
                         </div>
-                        <a href="{% url 'accounts:detail' username=user.username %}">My profile</a>
+                        <a href="{{ user.get_absolute_url }}">My profile</a>
                         <a href="{% url 'accounts:edit' %}">Edit profile</a>
                         <a href="{% url 'accounts:password_change' %}">Change password</a>
                         {% if user.is_seller %}

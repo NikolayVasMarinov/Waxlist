@@ -31,7 +31,7 @@
 
         <div class="form-actions">
             <button class="button" type="submit">Save changes</button>
-            <a class="button button-secondary" href="{% url 'accounts:detail' username=request.user.username %}">Cancel</a>
+            <a class="button button-secondary" href="{{ request.user.get_absolute_url }}">Cancel</a>
         </div>
     </form>
     <p class="form-bottom"><a href="{% url 'accounts:password_change' %}">Change password</a></p>

@@ -107,7 +107,7 @@ class InquiryDeleteView(SellerRequiredMixin, PermissionRequiredMixin, DeleteView
         )
         return response
 
-class MyInquiresView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+class MyInquiriesView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = "inquiries.view_inquiry"
 
     model = Inquiry
@@ -130,6 +130,13 @@ class InquiryEditView(InquirySenderRequiredMixin, PermissionRequiredMixin, Updat
     success_url = reverse_lazy("inquiries:my_inquiries")
     http_method_names = ["post", "options"]
 
+    def get_queryset(self):
+        return (
+            Inquiry.objects
+            .sent_by(self.request.user)
+            .select_related("listing")
+        )
+
     def form_valid(self, form):
         response = super().form_valid(form)
         messages.success(
@@ -149,7 +156,7 @@ class InquiryWithdrawView(InquirySenderRequiredMixin, PermissionRequiredMixin, D
     permission_required = "inquiries.delete_inquiry"
 
     model = Inquiry
-    template_name = "inquiries/inquiry_confirm_delete.html"
+    template_name = "inquiries/inquiry_confirm_withdraw.html"
     success_url = reverse_lazy("inquiries:my_inquiries")
 
     def get_queryset(self):

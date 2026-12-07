@@ -87,10 +87,7 @@ class EditProfileView(LoginRequiredMixin, UpdateView):
         return self.request.user
 
     def get_success_url(self):
-        return reverse(
-            "accounts:detail",
-            kwargs={"username": self.request.user.username}
-        )
+        return reverse(self.request.user.get_absolute_url())
 
 class AccountPasswordChangeView(LoginRequiredMixin, PasswordChangeView):
     template_name = "accounts/password_change.html"

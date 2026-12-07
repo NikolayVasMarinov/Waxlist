@@ -58,12 +58,14 @@ class ListingCreateView(SellerRequiredMixin, PermissionRequiredMixin, CreateView
     template_name = "listings/form.html"
 
     def form_valid(self, form):
+        form.instance.seller = self.request.user
+        response = super().form_valid(form)
+
         messages.success(
             self.request,
             "Your listing has been published!"
         )
-        form.instance.seller = self.request.user
-        return super().form_valid(form)
+        return response
 
 class ListingEditView(ListingOwnerRequiredMixin, PermissionRequiredMixin, UpdateView):
     permission_required = "listings.change_listing"
@@ -74,11 +76,13 @@ class ListingEditView(ListingOwnerRequiredMixin, PermissionRequiredMixin, Update
     template_name = "listings/form.html"
 
     def form_valid(self, form):
+        response = super().form_valid(form)
+
         messages.success(
             self.request,
             "Your listing has been updated."
         )
-        return super().form_valid(form)
+        return response
 
 class ListingDeleteView(ListingOwnerRequiredMixin, PermissionRequiredMixin, DeleteView):
     permission_required = "listings.delete_listing"
@@ -89,11 +93,13 @@ class ListingDeleteView(ListingOwnerRequiredMixin, PermissionRequiredMixin, Dele
     success_url = reverse_lazy("listings:my_listings")
 
     def form_valid(self, form):
+        response = super().form_valid(form)
+
         messages.success(
             self.request,
             "Your listing and its associated inquiries have been deleted."
         )
-        return super().form_valid(form)
+        return response
 
 class MarkAsSoldView(ListingOwnerRequiredMixin, PermissionRequiredMixin, SingleObjectMixin, View):
     permission_required = "listings.change_listing"

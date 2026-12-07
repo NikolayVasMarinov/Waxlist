@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 from django.utils.text import slugify
 
 from core.validators import validate_slug
@@ -43,6 +44,9 @@ class Artist(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse("catalog:artist_detail", kwargs={"pk": self.pk})
 
 class Genre(models.Model):
     name = models.CharField(

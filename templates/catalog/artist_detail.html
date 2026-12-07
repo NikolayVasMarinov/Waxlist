@@ -29,7 +29,7 @@
         {% else %}
             <p class="page-subtitle">No biography has been added yet.</p>
         {% endif %}
-        <p>Added by <a href="{% url 'accounts:detail' username=artist.created_by.username %}">{{ artist.created_by.username }}</a></p>
+        <p>Added by <a href="{{ artist.created_by.get_absolute_url }}">{{ artist.created_by.username }}</a></p>
     </section>
     <section aria-labelledby="artist-records">
         <h2 id="artist-records">Records by {{ artist.name }}</h2>

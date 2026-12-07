@@ -1,6 +1,6 @@
 from django.urls import path, include
 
-from inquiries.views import InboxView, InquiryCreateView, MarkInquiryReadView, InquiryDeleteView, MyInquiresView, \
+from inquiries.views import InboxView, InquiryCreateView, MarkInquiryReadView, InquiryDeleteView, MyInquiriesView, \
     InquiryWithdrawView, InquiryEditView
 
 app_name = "inquiries"
@@ -14,5 +14,5 @@ urlpatterns = [
         path("delete/", InquiryDeleteView.as_view(), name="delete"),
         path("mark_read/", MarkInquiryReadView.as_view(), name="mark_read"),
     ])),
-    path("my/", MyInquiresView.as_view(), name="my_inquiries"),
+    path("my/", MyInquiriesView.as_view(), name="my_inquiries"),
 ]

@@ -24,7 +24,7 @@
                 <li class="inquiry-card{% if not inquiry.is_read %} inquiry-card--unread{% endif %}">
                     <div class="inquiry-head">
                         <div>
-                            <a class="inquiry-sender" href="{% url 'accounts:detail' username=inquiry.sender.username %}">{{ inquiry.sender.username }}</a>
+                            <a class="inquiry-sender" href="{{ inquiry.sender.get_absolute_url }}">{{ inquiry.sender.username }}</a>
                             <span class="inquiry-meta">about <a href="{{ inquiry.listing.get_absolute_url }}">{{ inquiry.listing.title }}</a></span>
                         </div>
                         <div class="inquiry-side">

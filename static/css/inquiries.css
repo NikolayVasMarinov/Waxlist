@@ -44,3 +44,15 @@
     .inquiry-editor { flex: 1 1 100%; }
     .inquiry-edit-form { padding: 12px; }
 }
+
+/* Single management dropdown, with a nested inline editor. */
+.inquiry-menu { width: 100%; min-width: 0; }
+.inquiry-menu > summary { cursor: pointer; list-style: none; width: fit-content; }
+.inquiry-menu > summary::-webkit-details-marker { display: none; }
+.inquiry-menu > summary::after { content: " \25BE"; margin-left: .35em; }
+.inquiry-menu[open] > summary::after { content: " \25B4"; }
+.inquiry-menu-panel { display: grid; gap: 4px; max-width: 38rem; margin-top: 8px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.inquiry-menu-option { display: block; padding: 9px 12px; border-radius: 8px; font-size: .9rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+.inquiry-menu-option:hover, .inquiry-menu-option:focus-visible { background: #f4efe3; }
+.inquiry-menu-withdraw { color: #a32d2d; }
+.inquiry-menu-panel .inquiry-edit-form { margin: 8px 0 !important; }

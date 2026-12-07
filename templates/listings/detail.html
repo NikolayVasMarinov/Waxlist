@@ -19,7 +19,7 @@
         <section class="detail-info">
             <div class="eyebrow">Vinyl record</div>
             <h1>{{ listing.title }}</h1>
-            <div class="artist-line"><a href="{% url 'catalog:artist_detail' pk=listing.artist.pk %}">{{ listing.artist.name }}</a> · {{ listing.release_year }}</div>
+            <div class="artist-line"><a href="{{ listing.artist.get_absolute_url }}">{{ listing.artist.name }}</a> · {{ listing.release_year }}</div>
 
             <div class="detail-price">{{ listing.price }}</div>
 
@@ -56,7 +56,7 @@
             {% endif %}
 
             <div class="seller-panel">
-                Listed by <a href="{% url 'accounts:detail' username=listing.seller.username %}">{{ listing.seller.username }}</a>
+                Listed by <a href="{{ listing.seller.get_absolute_url }}">{{ listing.seller.username }}</a>
                 {% if favourite_count %}<div class="favourite-count">{{ favourite_count }} collector{{ favourite_count|pluralize }} favourited this record</div>{% endif %}
             </div>
 
