@@ -1,0 +1,45 @@
+{# GET filter form: uses the bound ListingFilterForm supplied by the list view. #}
+<section class="browse-filter" aria-labelledby="browse-filter-title">
+    <header class="browse-filter-header">
+        <h2 id="browse-filter-title">Search &amp; filter</h2>
+        <span>Refine your record search</span>
+    </header>
+    <form method="get" action="{% url 'listings:list' %}" class="browse-filter-form">
+        {% include "includes/form_errors.html" with form=filter_form %}
+        <div class="browse-filter-grid">
+            {% include "includes/form_field.html" with field=filter_form.title %}
+            {% include "includes/form_field.html" with field=filter_form.artist %}
+            {% include "includes/form_field.html" with field=filter_form.label %}
+            {% include "includes/form_field.html" with field=filter_form.sort %}
+
+            {% include "includes/form_field.html" with field=filter_form.release_year_from %}
+            {% include "includes/form_field.html" with field=filter_form.release_year_to %}
+            {% include "includes/form_field.html" with field=filter_form.min_price %}
+            {% include "includes/form_field.html" with field=filter_form.max_price %}
+
+            {# An empty condition is valid and means no condition filter. #}
+            <div class="field browse-condition{% if filter_form.condition.errors %} field--error{% endif %}">
+                <label class="field-label" for="{{ filter_form.condition.id_for_label }}">{{ filter_form.condition.label }}</label>
+                <select name="{{ filter_form.condition.html_name }}" id="{{ filter_form.condition.id_for_label }}"{% if filter_form.condition.errors %} aria-invalid="true" aria-describedby="{{ filter_form.condition.auto_id }}_error"{% endif %}>
+                    <option value=""{% if not filter_form.condition.value %} selected{% endif %}>Any condition</option>
+                    {% for value, label in filter_form.condition.field.choices %}
+                        {% if value %}
+                            <option value="{{ value }}"{% if filter_form.condition.value == value %} selected{% endif %}>{{ label }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                {{ filter_form.condition.errors }}
+                <p class="browse-filter-help">Matches the record or sleeve condition.</p>
+            </div>
+
+            <div class="browse-genres">
+                {% include "includes/form_field.html" with field=filter_form.genres %}
+                <p class="browse-filter-help">Select one or more genres. Leave unchecked for all genres.</p>
+            </div>
+        </div>
+        <div class="browse-filter-actions">
+            <a class="button button-secondary" href="{% url 'listings:list' %}">Clear filters</a>
+            <button type="submit" class="button">Apply filters</button>
+        </div>
+    </form>
+</section>

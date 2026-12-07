@@ -3,7 +3,8 @@ from decimal import Decimal
 from django.core.validators import MinLengthValidator, MinValueValidator, RegexValidator, MaxLengthValidator, \
     FileExtensionValidator
 from django.db import models
-from django.db.models import CheckConstraint, Q, ManyToManyField
+from django.db.models import CheckConstraint, Q, ManyToManyField, Count, Case
+from django.db.models.expressions import When, Value
 from django.urls import reverse
 
 from core.validators import validate_year, validate_file_size
@@ -23,6 +24,29 @@ class ListingQuerySet(models.QuerySet):
         if user.is_authenticated:
             return self.filter(public | Q(seller=user))
         return self.filter(public)
+
+    def with_favourite_count(self):
+        return self.annotate(favourite_count=Count("favourited_by", distinct=True))
+
+    def with_condition_ranks(self):
+        media_rank = Case(
+            *[
+                When(media_condition=choice, then=Value(rank))
+                for rank, choice in enumerate(self.model.ConditionChoices.values)
+            ],
+            default=Value(999),
+            output_field=models.IntegerField()
+        )
+        sleeve_rank = Case(
+            *[
+                When(sleeve_condition=choice, then=Value(rank))
+                for rank, choice in enumerate(self.model.ConditionChoices.values)
+            ],
+            default=Value(999),
+            output_field=models.IntegerField()
+        )
+
+        return self.annotate(media_rank=media_rank, sleeve_rank=sleeve_rank)
 
 class Listing(models.Model):
     class ConditionChoices(models.TextChoices):

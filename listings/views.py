@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
+from django.db.models import Q, Count
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
@@ -7,7 +8,7 @@ from django.views.generic.detail import DetailView, SingleObjectMixin
 
 from core.mixins import SellerRequiredMixin
 from inquiries.forms import InquiryForm
-from listings.forms import ListingCreateForm, ListingUpdateForm
+from listings.forms import ListingCreateForm, ListingUpdateForm, ListingFilterForm
 from listings.mixins import ListingOwnerRequiredMixin
 from listings.models import Listing
 
@@ -20,12 +21,80 @@ class ListingsListView(ListView):
     template_name = "listings/list.html"
 
     def get_queryset(self):
-        return (
+        self.filter_form = ListingFilterForm(self.request.GET)
+
+        listings = (
             Listing.objects
             .active()
+            .with_favourite_count()
+            .with_condition_ranks()
             .select_related("artist", "seller", "label")
             .prefetch_related("genres")
+            .order_by("-created_at", "pk")
         )
+
+        if self.filter_form.is_valid():
+            data = self.filter_form.cleaned_data
+
+            title = data.get("title")
+            artist = data.get("artist")
+            label = data.get("label")
+            genres = data.get("genres")
+            release_year_from = data.get("release_year_from")
+            release_year_to = data.get("release_year_to")
+            min_price = data.get("min_price")
+            max_price = data.get("max_price")
+            condition = data.get("condition")
+            sort = data.get("sort")
+
+            if title:
+                listings = listings.filter(title__icontains=title)
+
+            if artist:
+                listings = listings.filter(artist__name__icontains=artist)
+
+            if label:
+                listings = listings.filter(label__name__icontains=label)
+
+            if genres:
+                listings = listings.filter(genres__in=genres)
+
+            if release_year_from:
+                listings = listings.filter(release_year__gte=release_year_from)
+
+            if release_year_to:
+                listings = listings.filter(release_year__lte=release_year_to)
+
+            if min_price is not None:
+                listings = listings.filter(price__gte=min_price)
+
+            if max_price is not None:
+                listings = listings.filter(price__lte=max_price)
+
+            if condition:
+                listings = listings.filter(Q(media_condition=condition) | Q(sleeve_condition=condition))
+
+            sort_ordering = {
+                "newest": ("-created_at", "title", "pk"),
+                "oldest": ("created_at", "title", "pk"),
+                "title": ("title", "-created_at", "pk"),
+                "favourite_count": ("-favourite_count", "-created_at", "pk"),
+                "cheapest": ("price", "-created_at", "pk"),
+                "priciest": ("-price", "-created_at", "pk"),
+                "best_condition": ("media_rank", "sleeve_rank", "-created_at", "pk"),
+            }
+
+            if sort in sort_ordering:
+                listings = listings.order_by(*sort_ordering[sort])
+
+        return listings
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["filter_form"] = self.filter_form
+
+        return context
 
 
 class ListingDetailView(DetailView):

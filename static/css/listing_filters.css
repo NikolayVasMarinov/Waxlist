@@ -1,0 +1,110 @@
+/* Public marketplace filters. Scoped to the browse page; existing cards and
+   shared form styles remain unchanged. */
+.browse-filter {
+    margin: 0 0 25px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+.browse-filter-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--line);
+    background: #f0ebdf;
+}
+.browse-filter-header h2, .browse-results-heading h2 {
+    margin: 0;
+    font-size: 1.12rem;
+    letter-spacing: -.025em;
+}
+.browse-filter-header span, .browse-results-heading span {
+    color: var(--muted);
+    font-size: .83rem;
+}
+.browse-filter-form { padding: 20px 22px; }
+.browse-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 17px 18px;
+}
+.browse-filter .field { margin: 0; }
+.browse-filter .field-label {
+    color: var(--ink);
+    font-size: .73rem;
+    font-weight: 750;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.browse-filter .field input:not([type=checkbox]),
+.browse-filter .field select {
+    min-height: 43px;
+    padding: 9px 11px;
+    font-size: .88rem;
+}
+.browse-condition { grid-column: span 1; }
+.browse-genres { grid-column: span 3; min-width: 0; }
+.browse-filter .choice-grid > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 116px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.browse-filter .choice-grid label {
+    padding: 5px 10px;
+    gap: 6px;
+    font-size: .8rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.browse-filter .choice-grid input { margin: 0; }
+.browse-filter-help {
+    margin: 6px 0 0;
+    font-size: .78rem;
+    color: var(--muted);
+}
+.browse-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 16px;
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+}
+.browse-results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 13px;
+}
+.browse-results-note {
+    padding: 10px 14px;
+    background: #fff0eb;
+    border: 1px solid #e8c5b9;
+    border-radius: 10px;
+    color: var(--danger);
+    font-size: .88rem;
+}
+@media (max-width: 900px) {
+    .browse-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .browse-condition, .browse-genres { grid-column: span 2; }
+}
+@media (max-width: 500px) {
+    .browse-filter-header { padding: 12px 15px; }
+    .browse-filter-form { padding: 15px; }
+    .browse-filter-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .browse-condition, .browse-genres { grid-column: auto; }
+    .browse-filter-actions > * { flex: 1; }
+    .pagination { flex-wrap: wrap; gap: 10px; }
+}

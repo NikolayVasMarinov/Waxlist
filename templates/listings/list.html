@@ -1,6 +1,11 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Browse records — Waxlist{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/listing_filters.css' %}">
+{% endblock %}
 
 {% block content %}
 <div class="container page">
@@ -15,6 +20,18 @@
         {% endif %}
     </header>
 
+    {% include "listings/includes/filter_bar.html" %}
+
+    {% if filter_form.errors %}
+        <p class="browse-results-note" role="status">Filters could not be applied. Correct the highlighted fields to narrow your results.</p>
+    {% endif %}
+    <div class="browse-results-heading">
+        <h2>Records</h2>
+        {% if paginator %}
+            <span>{{ paginator.count }} record{{ paginator.count|pluralize }} found</span>
+        {% endif %}
+    </div>
+
     {% if listings %}
         <div class="listing-grid">
             {% for listing in listings %}
@@ -24,8 +41,9 @@
         {% include "includes/pagination.html" %}
     {% else %}
         <div class="empty-state">
-            <h2>No records are listed yet.</h2>
-            <p>Check back soon, or become a seller and add the first record.</p>
+            <h2>No matching records.</h2>
+            <p>Try changing your search or clearing the filters to see all available records.</p>
+            <a class="button button-secondary" href="{% url 'listings:list' %}">Clear filters</a>
         </div>
     {% endif %}
 </div>
