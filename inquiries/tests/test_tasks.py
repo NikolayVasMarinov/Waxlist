@@ -5,10 +5,9 @@ from django.contrib.sessions.models import Session
 from django.core import mail
 from django.utils import timezone
 
-from inquiries.tasks import send_inquiry_notification
 from core.tasks import cleanup_expired_sessions
-
-from testutils.helpers import make_collector, make_user, make_inquiry, make_listing, make_artist, make_genre, \
+from inquiries.tasks import send_inquiry_notification
+from testutils.helpers import make_collector, make_inquiry, make_listing, make_artist, make_genre, \
     make_seller
 
 
