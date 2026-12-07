@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, PermissionRequiredMixin
 from django.db import transaction
@@ -6,6 +8,7 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import CreateView, ListView, DeleteView, UpdateView
 from django.views.generic.detail import SingleObjectMixin
+from kombu.exceptions import OperationalError
 
 from inquiries.forms import InquiryForm
 from inquiries.mixins import InquirySenderRequiredMixin
@@ -13,6 +16,8 @@ from inquiries.models import Inquiry
 from inquiries.tasks import send_inquiry_notification
 from core.mixins import SellerRequiredMixin
 from listings.models import Listing
+
+logger = logging.getLogger(__name__)
 
 
 # Create your views here.
@@ -39,11 +44,15 @@ class InquiryCreateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesT
 
         inquiry_pk = self.object.pk
 
-        transaction.on_commit(
-            lambda: send_inquiry_notification.delay(inquiry_pk)
-        )
+        def callback():
+            try:
+                send_inquiry_notification.delay(inquiry_pk)
+            except OperationalError:
+                logger.exception("Failed to send inquiry notification", inquiry_pk)
 
         messages.success(self.request, "Your inquiry was sent successfully.")
+
+        transaction.on_commit(callback)
 
         return response
 

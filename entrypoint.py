@@ -83,6 +83,19 @@ else:
         "The configured admin username belongs to a non-superuser account."
     )
 
+#Start Celery worker with embedded Beat
+print("Starting Celery worker and Beat...")
+
+subprocess.Popen([
+    sys.executable,
+    "-m", "celery",
+    "-A", "waxlist",
+    "worker",
+    "-B",
+    "--loglevel=INFO",
+    "--concurrency=1",
+    "--pool=solo",
+])
 
 # Start Gunicorn
 print("Starting Gunicorn...")
