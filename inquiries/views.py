@@ -48,7 +48,7 @@ class InquiryCreateView(LoginRequiredMixin, PermissionRequiredMixin, UserPassesT
             try:
                 send_inquiry_notification.delay(inquiry_pk)
             except OperationalError:
-                logger.exception("Failed to send inquiry notification", inquiry_pk)
+                logger.exception("Failed to send inquiry notification for inquiry %s", inquiry_pk)
 
         messages.success(self.request, "Your inquiry was sent successfully.")
 
