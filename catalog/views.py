@@ -78,5 +78,5 @@ class ArtistDetailView(DetailView):
         return Artist.objects.select_related("created_by")
 
     def get_context_data(self, **kwargs):
-        kwargs["listings"] = Listing.objects.visible_to(self.request.user)
+        kwargs["listings"] = Listing.objects.filter(artist=self.object).visible_to(self.request.user)
         return super().get_context_data(**kwargs)
