@@ -148,7 +148,7 @@ class InquiryEditView(InquirySenderRequiredMixin, PermissionRequiredMixin, Updat
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        context["inquiries"] = Inquiry.objects.sent_by(self.request.user)
+        context["inquiries"] = self.get_queryset()
         context["editing_inquiry_id"] = self.kwargs["pk"]
         return context
 

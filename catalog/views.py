@@ -1,5 +1,5 @@
 from django.contrib.auth.mixins import PermissionRequiredMixin
-from django.db.models import ProtectedError, Count
+from django.db.models import ProtectedError, Count, Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, UpdateView, DeleteView, ListView, DetailView
@@ -67,7 +67,7 @@ class ArtistListView(ListView):
     def get_queryset(self):
         return (
             Artist.objects
-            .annotate(listings_count=Count("listings"))
+            .annotate(listings_count=Count("listings", filter=Q(listings__status=Listing.StatusChoices.ACTIVE)))
             .order_by("-listings_count", "name")
             .select_related("created_by")
         )

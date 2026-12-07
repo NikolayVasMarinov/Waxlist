@@ -1,7 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import FileExtensionValidator
 from django.db import models
-from django.urls import reverse_lazy
+from django.urls import reverse
 from django.utils.functional import cached_property
 
 from core.validators import validate_file_size
@@ -33,4 +33,4 @@ class AppUser(AbstractUser):
         return self.username
 
     def get_absolute_url(self):
-        return reverse_lazy("accounts:detail", kwargs={"username": self.username})
+        return reverse("accounts:detail", kwargs={"username": self.username})
