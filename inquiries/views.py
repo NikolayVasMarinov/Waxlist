@@ -4,10 +4,11 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, ListView, DeleteView
+from django.views.generic import CreateView, ListView, DeleteView, UpdateView
 from django.views.generic.detail import SingleObjectMixin
 
 from inquiries.forms import InquiryForm
+from inquiries.mixins import InquirySenderRequiredMixin
 from inquiries.models import Inquiry
 from inquiries.tasks import send_inquiry_notification
 from core.mixins import SellerRequiredMixin
@@ -67,7 +68,7 @@ class InboxView(SellerRequiredMixin, PermissionRequiredMixin, ListView):
     def get_queryset(self):
         return (
             Inquiry.objects
-            .filter(listing__seller=self.request.user)
+            .received_by(self.request.user)
             .select_related("sender", "listing")
         )
 
@@ -78,7 +79,7 @@ class MarkInquiryReadView(SellerRequiredMixin, PermissionRequiredMixin, SingleOb
     http_method_names = ["post"]
 
     def get_queryset(self):
-        return Inquiry.objects.filter(listing__seller=self.request.user)
+        return Inquiry.objects.received_by(self.request.user)
 
     def post(self, request, *args, **kwargs):
         inquiry = self.get_object()
@@ -95,14 +96,16 @@ class InquiryDeleteView(SellerRequiredMixin, PermissionRequiredMixin, DeleteView
     template_name = "inquiries/inquiry_confirm_delete.html"
 
     def get_queryset(self):
-        return Inquiry.objects.filter(listing__seller=self.request.user)
+        return Inquiry.objects.received_by(self.request.user)
 
     def form_valid(self, form):
+        response = super().form_valid(form)
+
         messages.success(
             self.request,
             f"Inquiry by {self.object.sender.username} was deleted successfully."
         )
-        return super().form_valid(form)
+        return response
 
 class MyInquiresView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     permission_required = "inquiries.view_inquiry"
@@ -114,6 +117,49 @@ class MyInquiresView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     def get_queryset(self):
         return (
             Inquiry.objects
-            .filter(sender=self.request.user)
+            .sent_by(self.request.user)
             .select_related("listing")
         )
+
+class InquiryEditView(InquirySenderRequiredMixin, PermissionRequiredMixin, UpdateView):
+    permission_required = "inquiries.change_inquiry"
+
+    model = Inquiry
+    form_class = InquiryForm
+    template_name = "inquiries/my_inquiries.html"
+    success_url = reverse_lazy("inquiries:my_inquiries")
+    http_method_names = ["post", "options"]
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(
+            self.request,
+            f"Your inquiry was updated successfully."
+        )
+        return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["inquiries"] = Inquiry.objects.sent_by(self.request.user)
+        context["editing_inquiry_id"] = self.kwargs["pk"]
+        return context
+
+class InquiryWithdrawView(InquirySenderRequiredMixin, PermissionRequiredMixin, DeleteView):
+    permission_required = "inquiries.delete_inquiry"
+
+    model = Inquiry
+    template_name = "inquiries/inquiry_confirm_delete.html"
+    success_url = reverse_lazy("inquiries:my_inquiries")
+
+    def get_queryset(self):
+        return Inquiry.objects.sent_by(self.request.user)
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        messages.success(
+            self.request,
+            f"Your inquiry has been withdrawn."
+        )
+        return response

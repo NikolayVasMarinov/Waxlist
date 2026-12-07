@@ -6,6 +6,16 @@ from django.conf import settings
 UserModel = settings.AUTH_USER_MODEL
 
 # Create your models here.
+class InquiryQuerySet(models.QuerySet):
+    def sent_by(self, user):
+        return self.filter(sender=user)
+
+    def received_by(self, user):
+        return self.filter(listing__seller=user)
+
+    def unread(self):
+        return self.filter(is_read=False)
+
 class Inquiry(models.Model):
     message = models.TextField(
         validators=[MaxLengthValidator(250)],
@@ -27,6 +37,8 @@ class Inquiry(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = InquiryQuerySet.as_manager()
 
     def __str__(self) -> str:
         return f"{self.sender} - {self.listing}"
