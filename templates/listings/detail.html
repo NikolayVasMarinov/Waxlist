@@ -19,7 +19,7 @@
         <section class="detail-info">
             <div class="eyebrow">Vinyl record</div>
             <h1>{{ listing.title }}</h1>
-            <div class="artist-line">{{ listing.artist.name }} · {{ listing.release_year }}</div>
+            <div class="artist-line"><a href="{% url 'catalog:artist_detail' pk=listing.artist.pk %}">{{ listing.artist.name }}</a> · {{ listing.release_year }}</div>
 
             <div class="detail-price">{{ listing.price }}</div>
 

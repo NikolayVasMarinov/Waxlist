@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{{ artist.name }} — Waxlist{% endblock %}
+
+{% block content %}
+<div class="container page">
+    <a class="back-link" href="{% url 'catalog:artist_list' %}">← Back to artists</a>
+    <header class="page-heading">
+        <div>
+            <div class="eyebrow">Artist · {{ artist.country }}</div>
+            <h1>{{ artist.name }}</h1>
+            <p class="page-subtitle">Discover the records behind the name.</p>
+        </div>
+        {% if request.user == artist.created_by %}
+            <div class="owner-actions">
+                {% if perms.catalog.change_artist %}
+                    <a class="button button-secondary" href="{% url 'catalog:edit_artist' pk=artist.pk %}">Edit artist</a>
+                {% endif %}
+                {% if perms.catalog.delete_artist %}
+                    <a class="button button-secondary" href="{% url 'catalog:delete_artist' pk=artist.pk %}">Delete artist</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </header>
+    <section class="seller-panel" aria-labelledby="artist-about">
+        <h2 id="artist-about">About the artist</h2>
+        {% if artist.bio %}
+            <p class="detail-description">{{ artist.bio }}</p>
+        {% else %}
+            <p class="page-subtitle">No biography has been added yet.</p>
+        {% endif %}
+        <p>Added by <a href="{% url 'accounts:detail' username=artist.created_by.username %}">{{ artist.created_by.username }}</a></p>
+    </section>
+    <section aria-labelledby="artist-records">
+        <h2 id="artist-records">Records by {{ artist.name }}</h2>
+        {% if listings %}
+            <div class="listing-grid">
+                {% for listing in listings %}
+                    {% include "includes/listing_card.html" with show_seller=True %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No visible records for this artist yet.</h3>
+                <a class="button button-secondary" href="{% url 'listings:list' %}">Browse other records</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}{% if artist %}Edit artist{% else %}Add an artist{% endif %} — Waxlist{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <div class="eyebrow">Waxlist catalogue</div>
+    <h1>{% if artist %}Edit artist{% else %}Add an artist{% endif %}</h1>
+    <p class="form-intro">Help collectors discover the people behind their favourite records.</p>
+    <form method="post">
+        {% csrf_token %}
+        {% include "includes/form_errors.html" %}
+        {% include "includes/form_field.html" with field=form.name %}
+        {% include "includes/form_field.html" with field=form.country %}
+        {% include "includes/form_field.html" with field=form.bio %}
+        <div class="form-actions">
+            <button class="button" type="submit">{% if artist %}Save changes{% else %}Add artist{% endif %}</button>
+            {% if artist %}
+                <a class="button button-secondary" href="{% url 'catalog:artist_detail' pk=artist.pk %}">Cancel</a>
+            {% else %}
+                <a class="button button-secondary" href="{% url 'catalog:artist_list' %}">Cancel</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+{% endblock %}

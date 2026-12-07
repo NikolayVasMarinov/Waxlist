@@ -19,6 +19,9 @@
                 {% if form.artist %}{% include "includes/form_field.html" with field=form.artist %}{% endif %}
                 {% include "includes/form_field.html" with field=form.label %}
             </div>
+            {% if not listing and user.is_seller and perms.catalog.add_artist %}
+                <p class="field-help">Can't find the artist? <a href="{% url 'catalog:create_artist' %}" target="_blank" rel="noopener">Add an artist (opens a new tab)</a>, then return here and reload the form before entering record details.</p>
+            {% endif %}
             <div class="field-row">
                 {% include "includes/form_field.html" with field=form.release_year %}
                 {% include "includes/form_field.html" with field=form.pressing_country %}

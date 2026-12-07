@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ artist.name }} — Waxlist{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="delete-card">
+        <div class="eyebrow">Catalogue management</div>
+        <h1>Delete this artist?</h1>
+        <p>You are about to permanently delete <strong>{{ artist.name }}</strong> from the catalogue.</p>
+        <div class="warning-panel">
+            <strong>This cannot be undone.</strong>
+            Artists linked to existing record listings cannot be deleted. No associated listings will be removed.
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            {% include "includes/form_errors.html" %}
+            <div class="delete-actions">
+                <button class="button button-danger" type="submit">Yes, delete artist</button>
+                <a class="button button-secondary" href="{% url 'catalog:artist_detail' pk=artist.pk %}">Keep artist</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

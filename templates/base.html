@@ -25,7 +25,7 @@
             <a href="{% url 'core:home' %}"{% if request.resolver_match.view_name == 'core:home' %} aria-current="page"{% endif %}>Home</a>
             <a href="{% url 'listings:list' %}"{% if request.resolver_match.view_name == 'listings:list' %} aria-current="page"{% endif %}>Browse records</a>
             <a href="{% url 'core:home' %}#how-it-works">How it works</a>
-            {# TODO: add the Artists link here once the catalog URLs exist #}
+            <a href="{% url 'catalog:artist_list' %}"{% if request.resolver_match.namespace == 'catalog' %} aria-current="page"{% endif %}>Artists</a>
         </div>
 
         <div class="nav-actions">

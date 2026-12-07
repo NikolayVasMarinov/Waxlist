@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
@@ -49,7 +50,9 @@ class ListingDetailView(DetailView):
 
         return context
 
-class ListingCreateView(SellerRequiredMixin, CreateView):
+class ListingCreateView(SellerRequiredMixin, PermissionRequiredMixin, CreateView):
+    permission_required = "listings.add_listing"
+
     model = Listing
     form_class = ListingCreateForm
     template_name = "listings/form.html"
@@ -62,7 +65,9 @@ class ListingCreateView(SellerRequiredMixin, CreateView):
         form.instance.seller = self.request.user
         return super().form_valid(form)
 
-class ListingEditView(ListingOwnerRequiredMixin, UpdateView):
+class ListingEditView(ListingOwnerRequiredMixin, PermissionRequiredMixin, UpdateView):
+    permission_required = "listings.change_listing"
+
     model = Listing
     form_class = ListingUpdateForm
     context_object_name = "listing"
@@ -75,7 +80,9 @@ class ListingEditView(ListingOwnerRequiredMixin, UpdateView):
         )
         return super().form_valid(form)
 
-class ListingDeleteView(ListingOwnerRequiredMixin, DeleteView):
+class ListingDeleteView(ListingOwnerRequiredMixin, PermissionRequiredMixin, DeleteView):
+    permission_required = "listings.delete_listing"
+
     model = Listing
     context_object_name = "listing"
     template_name = "listings/confirm_delete.html"
@@ -88,7 +95,9 @@ class ListingDeleteView(ListingOwnerRequiredMixin, DeleteView):
         )
         return super().form_valid(form)
 
-class MarkAsSoldView(ListingOwnerRequiredMixin, SingleObjectMixin, View):
+class MarkAsSoldView(ListingOwnerRequiredMixin, PermissionRequiredMixin, SingleObjectMixin, View):
+    permission_required = "listings.change_listing"
+
     model = Listing
     http_method_names = ["post"]
 
@@ -114,7 +123,9 @@ class MarkAsSoldView(ListingOwnerRequiredMixin, SingleObjectMixin, View):
 
         return redirect(listing.get_absolute_url())
 
-class MyListingsView(SellerRequiredMixin, ListView):
+class MyListingsView(SellerRequiredMixin, PermissionRequiredMixin, ListView):
+    permission_required = "listings.view_listing"
+
     model = Listing
     context_object_name = "listings"
     template_name = "listings/my_listings.html"
