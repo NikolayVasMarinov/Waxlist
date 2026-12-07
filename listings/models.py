@@ -4,7 +4,7 @@ from django.core.validators import MinLengthValidator, MinValueValidator, RegexV
     FileExtensionValidator
 from django.db import models
 from django.db.models import CheckConstraint, Q, ManyToManyField, Count, Case
-from django.db.models.expressions import When, Value
+from django.db.models.expressions import When, Value, Exists, OuterRef
 from django.urls import reverse
 
 from core.validators import validate_year, validate_file_size
@@ -47,6 +47,14 @@ class ListingQuerySet(models.QuerySet):
         )
 
         return self.annotate(media_rank=media_rank, sleeve_rank=sleeve_rank)
+
+    def with_favourite_status(self, user):
+        if not user.is_authenticated:
+            return self.annotate(is_favourited=Value(False, output_field=models.BooleanField()))
+
+        subquery = self.model.objects.filter(pk=OuterRef("pk"), favourited_by=user)
+
+        return self.annotate(is_favourited=Exists(subquery))
 
 class Listing(models.Model):
     class ConditionChoices(models.TextChoices):

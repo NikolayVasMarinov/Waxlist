@@ -1,8 +1,10 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import PermissionRequiredMixin
+from django.contrib.auth.mixins import PermissionRequiredMixin, LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q, Count
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
 from django.views.generic.detail import DetailView, SingleObjectMixin
 
@@ -28,6 +30,7 @@ class ListingsListView(ListView):
             .active()
             .with_favourite_count()
             .with_condition_ranks()
+            .with_favourite_status(self.request.user)
             .select_related("artist", "seller", "label")
             .prefetch_related("genres")
             .order_by("-created_at", "pk")
@@ -106,6 +109,9 @@ class ListingDetailView(DetailView):
         return (
             Listing.objects
             .visible_to(self.request.user)
+            .with_favourite_count()
+            .with_condition_ranks()
+            .with_favourite_status(self.request.user)
             .select_related("artist", "seller", "label")
             .prefetch_related("genres")
         )
@@ -114,7 +120,6 @@ class ListingDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        context["favourite_count"] = self.object.favourited_by.count()
         context["inquiry_form"] = InquiryForm()
 
         return context
@@ -223,3 +228,48 @@ class MyListingsView(SellerRequiredMixin, PermissionRequiredMixin, ListView):
             listings = listings.filter(status=Listing.StatusChoices.HIDDEN)
 
         return listings
+
+class ListingFavouriteToggleView(LoginRequiredMixin, SingleObjectMixin, View):
+    model = Listing
+    http_method_names = ["post"]
+
+    def get_queryset(self):
+        return Listing.objects.active()
+
+    def post(self, request, *args, **kwargs):
+        listing = self.get_object()
+        if listing.seller == request.user:
+            raise PermissionDenied()
+
+        if listing.favourited_by.filter(pk=request.user.pk).exists():
+            listing.favourited_by.remove(request.user)
+            messages.success(request, "Listing removed from your favourites.")
+        else:
+            listing.favourited_by.add(request.user)
+            messages.success(request, "Listing added to your favourites.")
+
+        next_url = request.POST.get("next", listing.get_absolute_url())
+
+        if url_has_allowed_host_and_scheme(next_url, request.get_host(), request.is_secure()):
+            return redirect(next_url)
+
+        return redirect(listing.get_absolute_url())
+
+class MyFavouriteListingsView(LoginRequiredMixin, ListView):
+    model = Listing
+    paginate_by = 16
+    template_name = "listings/favourites.html"
+    context_object_name = "listings"
+
+    def get_queryset(self):
+        return (
+            Listing.objects
+            .with_favourite_count()
+            .filter(favourited_by=self.request.user)
+            .active()
+            .with_favourite_status(self.request.user)
+            .with_condition_ranks()
+            .select_related("artist", "seller", "label")
+            .prefetch_related("genres")
+            .order_by("-created_at", "pk")
+        )
