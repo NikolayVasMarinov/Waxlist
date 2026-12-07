@@ -10,7 +10,7 @@ from django.views.generic.detail import SingleObjectMixin
 from inquiries.forms import InquiryForm
 from inquiries.models import Inquiry
 from inquiries.tasks import send_inquiry_notification
-from listings.mixins import SellerRequiredMixin
+from core.mixins import SellerRequiredMixin
 from listings.models import Listing
 
 

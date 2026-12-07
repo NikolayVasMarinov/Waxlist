@@ -4,9 +4,10 @@ from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView, View
 from django.views.generic.detail import DetailView, SingleObjectMixin
 
+from core.mixins import SellerRequiredMixin
 from inquiries.forms import InquiryForm
 from listings.forms import ListingCreateForm, ListingUpdateForm
-from listings.mixins import ListingOwnerRequiredMixin, SellerRequiredMixin
+from listings.mixins import ListingOwnerRequiredMixin
 from listings.models import Listing
 
 
