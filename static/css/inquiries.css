@@ -28,3 +28,19 @@
     .inquiry-head { flex-direction: column; gap: 8px; }
     .inquiry-actions .button { flex: 1 1 auto; }
 }
+
+/* Sender-side inline editing */
+.inquiry-actions--manage { align-items: flex-start; }
+.inquiry-editor { flex: 0 1 auto; min-width: 0; }
+.inquiry-editor[open] { flex: 1 1 100%; }
+.inquiry-editor summary { cursor: pointer; list-style: none; }
+.inquiry-editor summary::-webkit-details-marker { display: none; }
+.inquiry-editor summary::after { content: " \25BE"; margin-left: .35em; }
+.inquiry-editor[open] summary::after { content: " \25B4"; }
+.inquiry-edit-form { margin-top: 14px !important; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.inquiry-edit-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.inquiry-read-note { margin: 12px 0 0; }
+@media (max-width: 600px) {
+    .inquiry-editor { flex: 1 1 100%; }
+    .inquiry-edit-form { padding: 12px; }
+}

@@ -13,7 +13,7 @@
         <div>
             <div class="eyebrow">Your account</div>
             <h1>My inquiries</h1>
-            <p class="page-subtitle">Messages you've sent to sellers.</p>
+            <p class="page-subtitle">Messages you've sent to sellers. You can edit or withdraw messages until they are read.</p>
         </div>
         <a class="button button-secondary" href="{% url 'listings:list' %}">Browse records</a>
     </header>
@@ -43,6 +43,31 @@
                         </div>
                     </div>
                     <p class="inquiry-message">{{ inquiry.message|linebreaksbr }}</p>
+                    {% if not inquiry.is_read %}
+                        <div class="inquiry-actions inquiry-actions--manage">
+                            <details class="inquiry-editor" {% if inquiry.pk == editing_inquiry_id %}open{% endif %}>
+                                <summary class="button button-secondary button-small">Edit inquiry</summary>
+                                <form method="post" action="{% url 'inquiries:edit' pk=inquiry.pk %}" class="inquiry-edit-form">
+                                    {% csrf_token %}
+                                    <div class="field{% if inquiry.pk == editing_inquiry_id and form.errors %} field--error{% endif %}">
+                                        <label class="field-label" for="inquiry-message-{{ inquiry.pk }}">Message</label>
+                                        <textarea id="inquiry-message-{{ inquiry.pk }}" name="message" rows="4" maxlength="250" required aria-describedby="inquiry-help-{{ inquiry.pk }}{% if inquiry.pk == editing_inquiry_id and form.message.errors %} inquiry-errors-{{ inquiry.pk }}{% endif %}"{% if inquiry.pk == editing_inquiry_id and form.message.errors %} aria-invalid="true"{% endif %}>{% if inquiry.pk == editing_inquiry_id %}{{ form.message.value|default_if_none:"" }}{% else %}{{ inquiry.message }}{% endif %}</textarea>
+                                        <p class="field-help" id="inquiry-help-{{ inquiry.pk }}">Up to 250 characters.</p>
+                                        {% if inquiry.pk == editing_inquiry_id %}
+                                            <div id="inquiry-errors-{{ inquiry.pk }}">{{ form.message.errors }}{{ form.non_field_errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="inquiry-edit-buttons">
+                                        <button class="button button-small" type="submit">Save changes</button>
+                                        <a class="button button-secondary button-small" href="{% url 'inquiries:my_inquiries' %}">Cancel</a>
+                                    </div>
+                                </form>
+                            </details>
+                            <a class="button button-secondary button-small" href="{% url 'inquiries:withdraw' pk=inquiry.pk %}">Withdraw inquiry</a>
+                        </div>
+                    {% else %}
+                        <p class="inquiry-meta inquiry-read-note">Read inquiries can no longer be edited or withdrawn.</p>
+                    {% endif %}
                 </li>
             {% endfor %}
         </ul>

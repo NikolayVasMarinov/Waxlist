@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Withdraw inquiry — Waxlist{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/inquiries.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="delete-card">
+        <div class="eyebrow">My inquiries</div>
+        <h1>Withdraw this inquiry?</h1>
+        <p>This permanently removes your message from the seller’s inbox. Any notification already sent cannot be recalled.</p>
+
+        <blockquote class="inquiry-quote">
+            <p class="inquiry-quote-meta">Your message to {{ inquiry.listing.seller.username }} about {{ inquiry.listing.title }}</p>
+            {{ inquiry.message|linebreaksbr }}
+        </blockquote>
+
+        <form method="post" class="delete-actions">
+            {% csrf_token %}
+            <button class="button button-danger" type="submit">Yes, withdraw inquiry</button>
+            <a class="button button-secondary" href="{% url 'inquiries:my_inquiries' %}">Cancel</a>
+        </form>
+    </section>
+</div>
+{% endblock %}
