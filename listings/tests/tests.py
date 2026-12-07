@@ -149,3 +149,24 @@ class ListingsTests(TestCase):
         response = self.client.get(reverse("listings:detail", kwargs={"pk": listing.pk}))
 
         self.assertEqual(response.status_code, 404)
+
+    def test_user_can_toggle_favourite(self):
+        self.client.force_login(self.collector)
+        listing = make_listing(seller=self.seller, artist=make_artist(seller=self.seller), genre=make_genre())
+        self.client.post(reverse("listings:toggle_favourite", kwargs={"pk": listing.pk}))
+
+        listing.refresh_from_db()
+        self.assertTrue(listing.favourited_by.filter(pk=self.collector.pk).exists())
+
+        self.client.post(reverse("listings:toggle_favourite", kwargs={"pk": listing.pk}))
+        listing.refresh_from_db()
+        self.assertFalse(listing.favourited_by.filter(pk=self.collector.pk).exists())
+
+    def test_seller_cannot_favourite_own_listing(self):
+        listing = make_listing(seller=self.seller, artist=make_artist(seller=self.seller), genre=make_genre())
+        self.client.force_login(self.seller)
+        response = self.client.post(reverse("listings:toggle_favourite", kwargs={"pk": listing.pk}))
+
+        listing.refresh_from_db()
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(listing.favourited_by.filter(pk=self.seller.pk).exists())

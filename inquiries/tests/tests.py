@@ -132,3 +132,38 @@ class InquiryTests(TestCase):
 
         self.assertEqual(response.status_code, 405)
 
+    def test_sender_can_edit_unread_query(self):
+        inquiry = make_inquiry(listing=self.listing, sender=self.collector)
+        self.client.force_login(inquiry.sender)
+        response = self.client.post(
+            reverse("inquiries:edit", kwargs={"pk": inquiry.pk}),
+            data={
+                "message": "New message",
+                "sender": inquiry.sender,
+                "listing": inquiry.listing
+            }
+        )
+
+        inquiry.refresh_from_db()
+
+        self.assertRedirects(response, reverse("inquiries:my_inquiries"))
+        self.assertEqual(inquiry.message, "New message")
+
+    def test_sender_cannot_edit_read_inquiry(self):
+        inquiry = make_inquiry(listing=self.listing, sender=self.collector)
+        inquiry.is_read = True
+        inquiry.save()
+        self.client.force_login(inquiry.sender)
+        response = self.client.post(
+            reverse("inquiries:edit", kwargs={"pk": inquiry.pk}),
+            data={
+                "message": "New message",
+                "sender": inquiry.sender,
+                "listing": inquiry.listing
+            }
+        )
+
+        inquiry.refresh_from_db()
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(inquiry.message, "Test message")
