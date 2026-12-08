@@ -1,13 +1,12 @@
 from decimal import Decimal
 
-from django.core.validators import MinLengthValidator, MinValueValidator, RegexValidator, MaxLengthValidator, \
-    FileExtensionValidator
+from django.core.validators import MinLengthValidator, MinValueValidator, RegexValidator, MaxLengthValidator
 from django.db import models
 from django.db.models import CheckConstraint, Q, ManyToManyField, Count, Case
 from django.db.models.expressions import When, Value, Exists, OuterRef
 from django.urls import reverse
 
-from core.validators import validate_year, validate_file_size
+from core.validators import validate_year, validate_file_size, validate_image_extension
 from django.conf import settings
 
 UserModel = settings.AUTH_USER_MODEL
@@ -115,10 +114,7 @@ class Listing(models.Model):
     cover = models.ImageField(
         upload_to="covers/",
         validators=[
-            FileExtensionValidator(
-                allowed_extensions=["jpg", "jpeg", "png", "webp"],
-                message="Cover image must have a JPG, JPEG, PNG, or WEBP extension",
-            ),
+            validate_image_extension,
             validate_file_size,
         ],
     )

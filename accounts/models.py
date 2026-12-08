@@ -4,7 +4,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils.functional import cached_property
 
-from core.validators import validate_file_size
+from core.validators import validate_file_size, validate_image_extension
 
 
 # Create your models here.
@@ -14,10 +14,7 @@ class AppUser(AbstractUser):
         upload_to="avatars/",
         blank=True,
         validators=[
-            FileExtensionValidator(
-                allowed_extensions=["jpg", "jpeg", "png", "webp"],
-                message="Avatar must have a JPG, JPEG, PNG, or WEBP extension",
-            ),
+            validate_image_extension,
             validate_file_size
         ]
     )
