@@ -230,8 +230,9 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TIMEZONE = "UTC"
 
+#supposed to be daily, but for exam purposes changed to every 5 minutes
 CELERY_BEAT_SCHEDULE = {
-    "cleanup-expired-sessions-daily": {
+    "cleanup-expired-sessions-every-five-minutes": {
         "task": "core.tasks.cleanup_expired_sessions",
         "schedule": crontab(minute="*/5"),
     },

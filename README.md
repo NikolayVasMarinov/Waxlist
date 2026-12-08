@@ -120,38 +120,62 @@ On Linux/macOS, create the environment with `python3 -m venv .venv` and activate
 
 ### 2. Configure the environment
 
-Create a local `.env` file in the project root (or copy `.env.example` and fill in the values). The following is a development configuration with no real secrets. Omit `DATABASE_URL` entirely to use the project's default local SQLite database. For PostgreSQL, create a database and replace the example credentials with your own.
+Copy `.env.example` to `.env` in the project root.
+
+Windows (PowerShell):
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Linux/macOS:
+
+```bash
+cp .env.example .env
+```
+
+The default development configuration uses SQLite, local media storage and the console email backend. The example `DATABASE_URL` is commented out; leave it commented out unless you have configured a local PostgreSQL database. The sample secret key is for local development only. Never use it in production.
+
+The essential development settings are:
 
 ```dotenv
+SECRET_KEY=change_me
 DEBUG=True
-SECRET_KEY=replace-with-a-local-development-key
 ALLOWED_HOSTS=localhost,127.0.0.1
 CSRF_TRUSTED_ORIGINS=
+# DATABASE_URL=postgres://user:pass@localhost:5432/vinyl
 CELERY_BROKER_URL=redis://localhost:6379/0
 MAILER_BACKEND=django.core.mail.backends.console.EmailBackend
-DEFAULT_FROM_EMAIL=noreply@waxlist.com
+DEFAULT_FROM_EMAIL=noreply@waxlist.local
 CLOUDINARY_URL=
 ```
 
-Optional PostgreSQL configuration:
+No PostgreSQL, Cloudinary account or Redis server is needed to start the development website. Redis and a running Celery worker are required for background notification processing; Beat is required for scheduled cleanup. If the broker is unavailable, an inquiry can still be saved, but its notification will not be queued.
+
+For optional PostgreSQL development, create a database and set `DATABASE_URL` to your own connection URL, for example:
 
 ```dotenv
 DATABASE_URL=postgresql://waxlist_user:your_password@localhost:5432/waxlist
 ```
 
-Ensure the PostgreSQL server is running if you use it. If Cloudinary is not configured, record covers and avatars use local media storage. With the console mail backend, notifications are printed by the process running the task instead of being sent to a real mailbox.
+Keep Cloudinary unconfigured to use local file storage, or supply your own `CLOUDINARY_URL` to use Cloudinary. The console email backend prints messages rather than delivering them. Production configuration is described in the deployment section below.
 
 ### 3. Apply migrations and start Django
 
 ```powershell
 python manage.py migrate
-python manage.py createsuperuser
 python manage.py runserver
 ```
 
-`createsuperuser` is optional for marketplace testing and required only for Django admin access. Migrations initialize the database structure and seed genres and labels. The account app creates groups and assigns permissions after migration. No real administrator credentials are included in this repository.
+Open <http://127.0.0.1:8000/>. Migrations initialize the database structure and seed genres and labels. The account app creates groups and assigns permissions after migration. No real administrator credentials are included in this repository.
 
-Open <http://127.0.0.1:8000/>. Register a collector account, then use **Become a seller** to access seller functionality. Add an artist before creating a listing if the catalogue does not yet contain the artist. To exercise the buyer/seller workflow, register a second account and submit an inquiry or save a favourite from that account.
+To access Django admin, optionally create a local administrator:
+
+```powershell
+python manage.py createsuperuser
+```
+
+Register a collector account, then use **Become a seller** to access seller functionality. Add an artist before creating a listing if the catalogue does not yet contain the artist. To exercise the buyer/seller workflow, register a second account and submit an inquiry or save a favourite from that account.
 
 ## Asynchronous processing
 
@@ -215,9 +239,16 @@ Run the complete suite against a local test configuration, never the deployed da
 python manage.py test --settings=waxlist.test_settings
 ```
 
-For quicker repeat runs, use `--keepdb`. The test settings use in-memory media storage and eager Celery execution, so ordinary automated task tests do not require a separate Redis server or worker. The test runner uses its local test database and in-memory email outbox. If running PostgreSQL-backed tests, use a development database account with permission to create a test database.
+For quicker repeat runs, use `--keepdb`. Always pass `--settings=waxlist.test_settings`: these settings use in-memory media storage, non-manifest static file storage and eager Celery execution, so tests do not require `collectstatic`, a Redis server or a worker. The test runner uses its local test database and in-memory email outbox. If running PostgreSQL-backed tests, use a development database account with permission to create a test database.
 
-The project includes 66 test methods in the last reviewed source, covering accounts, catalog, listings, inquiries, API, validation and background tasks. Real broker connectivity and scheduled execution should also be checked separately through the deployed logs.
+The project includes 66 test methods, covering accounts, catalog, listings, inquiries, API, validation and background tasks. Real broker connectivity and scheduled execution should also be checked separately through the deployed logs.
+
+Check the application configuration and verify that model changes have corresponding migrations:
+
+```powershell
+python manage.py check
+python manage.py makemigrations --check --dry-run
+```
 
 ## Deployment on Render
 
@@ -263,4 +294,4 @@ Eleven locally stored, resized WebP photographs from the project author’s supp
 
 The repository excludes `.env`, uploaded local media, virtual environments, generated static files and Celery schedule state from version control. Sensitive values should be supplied through environment variables. Production settings enable secure session and CSRF cookies, HTTPS redirection and related security options when `DEBUG=False`. Django forms, CSRF tokens, ORM querysets, role/ownership checks and validated redirects support application security. Do not expose production credentials, use production data for local tests, or commit a real `.env` file.
 
-The HTML/CSS redesign and this documentation were AI-assisted. The frontend update does not modify the Python backend or tests, and includes no JavaScript. Review the final repository against the exam's separate AI-generated-content threshold before submission.
+The HTML/CSS redesign and this documentation were AI-assisted.
