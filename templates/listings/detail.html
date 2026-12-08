@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load listing_filters %}
 
 {% block title %}{{ listing.title }} — Waxlist{% endblock %}
 
@@ -8,12 +9,15 @@
     <a class="back-link" href="{% url 'listings:list' %}">← Back to listings</a>
 
     <div class="detail-layout">
-        <div>
+        <div class="detail-art">
             {% if listing.cover %}
-                <img class="detail-cover" src="{{ listing.cover.url }}" alt="{{ listing.title }} cover">
+                <a class="artwork-open" href="#album-art" aria-label="Enlarge {{ listing.title }} artwork"><img class="detail-cover" src="{{ listing.cover.url }}" alt="{{ listing.title }} cover"><span>↗ View artwork</span></a>
+                <div class="artwork-lightbox" id="album-art" tabindex="-1" role="region" aria-label="Enlarged album artwork"><a class="lightbox-close" href="#main" aria-label="Close artwork">× Close</a><img src="{{ listing.cover.url }}" alt="{{ listing.title }} cover"><a class="lightbox-back" href="#main">Back to record</a></div>
             {% else %}
                 <div class="detail-cover-placeholder">No cover image available</div>
             {% endif %}
+            <div class="artwork-caption"><span>WAXLIST / WL-{{ listing.pk|stringformat:"04d" }}</span><span>{{ listing.release_year|release_decade }} · {{ listing.release_year|release_age }}</span></div>
+            <div class="detail-note"><span class="eyebrow">COLLECTOR'S NOTE</span><p>Condition grades describe the media and sleeve separately. Ask the seller if you need more information before arranging a purchase.</p></div>
         </div>
 
         <section class="detail-info">
@@ -21,19 +25,13 @@
             <h1>{{ listing.title }}</h1>
             <div class="artist-line"><a href="{{ listing.artist.get_absolute_url }}">{{ listing.artist.name }}</a> · {{ listing.release_year }}</div>
 
-            <div class="detail-price">{{ listing.price }}</div>
+            <div class="detail-purchase"><div class="detail-price">{{ listing.price|format_price }}</div>{% include "includes/favourite_button.html" with show_favourite_text=True %}</div>
 
-            {% if listing.status == "S" %}
-                <span class="detail-status sold">Sold</span>
-            {% elif listing.status == "H" %}
-                <span class="detail-status">Hidden</span>
-            {% else %}
-                <span class="detail-status">Available</span>
-            {% endif %}
+            <span class="detail-status {{ listing.status|status_class }}">{{ listing.get_status_display }}</span>
 
             <div class="spec-list">
-                <div><span class="spec-label">Media condition</span><span class="spec-value">{{ listing.get_media_condition_display }}</span></div>
-                <div><span class="spec-label">Sleeve condition</span><span class="spec-value">{{ listing.get_sleeve_condition_display }}</span></div>
+                {% include "includes/condition_grade.html" with condition=listing.media_condition label="Media condition" display=listing.get_media_condition_display %}
+                {% include "includes/condition_grade.html" with condition=listing.sleeve_condition label="Sleeve condition" display=listing.get_sleeve_condition_display %}
                 <div><span class="spec-label">Pressing country</span><span class="spec-value">{{ listing.pressing_country|default:"Not specified" }}</span></div>
                 <div><span class="spec-label">Catalogue number</span><span class="spec-value">{{ listing.catalogue_number|default:"Not specified" }}</span></div>
                 <div><span class="spec-label">Label</span><span class="spec-value">{{ listing.label.name|default:"Not specified" }}</span></div>
@@ -56,8 +54,8 @@
             {% endif %}
 
             <div class="seller-panel">
-                Listed by <a href="{{ listing.seller.get_absolute_url }}">{{ listing.seller.username }}</a>
-                {% if favourite_count %}<div class="favourite-count">{{ favourite_count }} collector{{ favourite_count|pluralize }} favourited this record</div>{% endif %}
+                <div class="seller-id"><span class="initial-avatar" aria-hidden="true">{{ listing.seller.username|initials }}</span><div><span class="spec-label">Listed by</span><a href="{{ listing.seller.get_absolute_url }}">{{ listing.seller.username }}</a></div></div>
+                {% if show_inquiry_form %}{% with count=favourite_count %}<div class="favourite-count">♡ {{ count }} collector{{ count|pluralize }} saved this record</div>{% endwith %}{% else %}<div class="favourite-count">♡ {{ listing.favourite_count }} collector{{ listing.favourite_count|pluralize }} saved this record</div>{% endif %}
             </div>
 
             {% if request.user == listing.seller %}

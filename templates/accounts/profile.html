@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static listing_filters %}
 
 {% block title %}{{ profile.username }} — Waxlist{% endblock %}
 
@@ -13,12 +13,13 @@
         {% if profile.avatar %}
             <img class="profile-avatar" src="{{ profile.avatar.url }}" alt="{{ profile.username }}'s avatar">
         {% else %}
-            <div class="profile-avatar profile-avatar-placeholder" aria-hidden="true">{{ profile.username|first|upper }}</div>
+            <div class="profile-avatar profile-avatar-placeholder" aria-hidden="true">{{ profile.username|initials }}</div>
         {% endif %}
 
         <div class="profile-info">
             <div class="eyebrow">Waxlist member</div>
             <h1>{{ profile.username }}</h1>
+            {% if profile.first_name %}<p class="profile-location">{{ profile.first_name }}</p>{% endif %}
             {% if profile.is_seller %}<span class="seller-badge">Seller</span>{% endif %}
 
             {% if profile.city or profile.country %}
@@ -36,7 +37,7 @@
 
         {% if request.user == profile %}
             <div class="profile-actions">
-                <a class="button button-secondary" href="{% url 'accounts:edit' %}">Edit profile</a>
+                <a class="button button-secondary" href="{% url 'accounts:edit' %}">Edit profile</a><a class="button button-secondary" href="{% url 'listings:favourites' %}">My favourites</a>
                 {% if profile.is_seller %}
                     <a class="button" href="{% url 'listings:create' %}">List a record</a>
                 {% endif %}

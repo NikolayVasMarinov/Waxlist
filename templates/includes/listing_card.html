@@ -1,19 +1,19 @@
-{# One listing in a grid. Include inside a loop that sets listing; add show_seller=True to show the seller #}
-<a class="listing-card" href="{{ listing.get_absolute_url }}">
-    {% if listing.cover %}
-        <img class="listing-cover" src="{{ listing.cover.url }}" alt="{{ listing.title }} cover" loading="lazy">
-    {% else %}
-        <div class="cover-placeholder">No cover image</div>
-    {% endif %}
-    <div class="listing-content">
-        <h3 class="listing-title">{{ listing.title }}</h3>
-        <div class="listing-artist">{{ listing.artist.name }}{% if listing.release_year %} · {{ listing.release_year }}{% endif %}</div>
-        {% if show_seller %}<div class="listing-seller">Seller: {{ listing.seller.username }}</div>{% endif %}
-        <div class="listing-card-meta">
-            <span class="listing-price">{{ listing.price }}</span>
-            {% if listing.status != "A" %}
-                <span class="status-pill {% if listing.status == 'S' %}status-sold{% else %}status-hidden{% endif %}">{{ listing.get_status_display }}</span>
-            {% endif %}
-        </div>
+{% load listing_filters %}
+<article class="listing-card sleeve-card">
+    <div class="sleeve-stage">
+        <a class="sleeve-link" href="{{ listing.get_absolute_url }}" aria-label="View {{ listing.title }}">
+            <span class="sleeve-disc" aria-hidden="true"><i></i></span>
+            {% if listing.cover %}<img class="listing-cover" src="{{ listing.cover.url }}" alt="{{ listing.title }} cover" loading="lazy" width="320" height="320">{% else %}<div class="cover-placeholder"><span aria-hidden="true">◎</span> No cover image</div>{% endif %}
+        </a>
+        <span class="price-sticker">{{ listing.price|format_price }}</span>
+        {% if listing.is_favourited == True or listing.is_favourited == False %}{% include "includes/favourite_button.html" %}{% endif %}
     </div>
-</a>
+    <div class="listing-content">
+        <div class="card-catalogue"><span>{{ listing.release_year|release_decade }}</span><span>WL / {{ listing.pk|stringformat:"04d" }}</span></div>
+        <h3 class="listing-title"><a href="{{ listing.get_absolute_url }}">{{ listing.title }}</a></h3>
+        <div class="listing-artist"><a href="{{ listing.artist.get_absolute_url }}">{{ listing.artist.name }}</a> · {{ listing.release_year }}</div>
+        {% if show_seller %}<div class="listing-seller">By <a href="{{ listing.seller.get_absolute_url }}">{{ listing.seller.username }}</a></div>{% endif %}
+        <div class="listing-card-meta"><span class="condition-badge {{ listing.media_condition|condition_class }}" title="Media: {{ listing.get_media_condition_display }}">{{ listing.media_condition }}</span>
+            {% if listing.status != "A" %}<span class="status-pill {{ listing.status|status_class }}">{{ listing.get_status_display }}</span>{% elif listing.favourite_count != None %}<span class="card-likes" title="{{ listing.favourite_count }} favourites">♡ {{ listing.favourite_count }}</span>{% endif %}<a class="card-arrow" href="{{ listing.get_absolute_url }}" aria-label="Details for {{ listing.title }}">↗</a></div>
+    </div>
+</article>

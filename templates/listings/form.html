@@ -1,19 +1,20 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{% if listing %}Edit listing{% else %}List a record{% endif %} — Waxlist{% endblock %}
 
 {% block content %}
-<section class="form-card form-card--lg">
+<section class="container workbench listing-workbench">
     <div class="eyebrow">Waxlist marketplace</div>
     <h1>{% if listing %}Edit listing{% else %}List a record{% endif %}</h1>
     <p class="form-intro">Add accurate details so other collectors know exactly what you're offering.</p>
 
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data" class="workbench-form">
         {% csrf_token %}
         {% include "includes/form_errors.html" %}
 
-        <fieldset class="form-section">
-            <legend>The record</legend>
+        <div class="workbench-grid"><div class="workbench-main"><fieldset class="form-section">
+            <legend><span>01 / SIDE A</span> The record</legend>
             {% include "includes/form_field.html" with field=form.title %}
             <div class="field-row">
                 {% if form.artist %}{% include "includes/form_field.html" with field=form.artist %}{% endif %}
@@ -34,23 +35,23 @@
         </fieldset>
 
         <fieldset class="form-section">
-            <legend>Condition and details</legend>
+            <legend><span>02 / SIDE B</span> Condition and details</legend>
             <div class="field-row">
                 {% include "includes/form_field.html" with field=form.media_condition %}
                 {% include "includes/form_field.html" with field=form.sleeve_condition %}
             </div>
             {% include "includes/form_field.html" with field=form.description %}
-            {% include "includes/form_field.html" with field=form.cover %}
-        </fieldset>
+        </fieldset></div>
+        <aside class="workbench-aside"><div class="upload-preview">{% if listing.cover %}<img src="{{ listing.cover.url }}" alt="Current cover">{% else %}<div class="upload-disc" aria-hidden="true"><i></i></div>{% endif %}<span>ARTWORK / SQUARE FORMAT</span></div><fieldset class="form-section"><legend><span>03 / THE SLEEVE</span> Cover image</legend>{% include "includes/form_field.html" with field=form.cover %}</fieldset><div class="workbench-note"><span class="eyebrow">A COLLECTOR'S GUIDE</span><p>Photograph the actual sleeve in good light. Be honest about wear and grade the record and sleeve separately.</p></div>
 
         {% if form.status %}
             <fieldset class="form-section">
-                <legend>Availability</legend>
+                <legend><span>04 / STOCK</span> Availability</legend>
                 {% include "includes/form_field.html" with field=form.status %}
             </fieldset>
         {% endif %}
 
-        <div class="form-actions">
+        </aside></div><div class="form-actions workbench-actions">
             <button class="button" type="submit">{% if listing %}Save changes{% else %}Publish listing{% endif %}</button>
             {% if listing %}
                 <a class="button button-secondary" href="{{ listing.get_absolute_url }}">Cancel</a>

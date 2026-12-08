@@ -1,0 +1,11 @@
+{# Render only for querysets that provide is_favourited, or the detail view. #}
+{% if user.is_authenticated and user != listing.seller and listing.status == "A" %}
+<form method="post" action="{% url 'listings:toggle_favourite' listing.pk %}" class="favourite-form">
+    {% csrf_token %}<input type="hidden" name="next" value="{% if show_inquiry_form %}{{ listing.get_absolute_url }}{% else %}{{ request.get_full_path }}{% endif %}">
+    {% if listing.is_favourited or show_inquiry_form and user in listing.favourited_by.all %}
+        <button class="favourite-heart is-saved" type="submit" aria-label="Remove {{ listing.title }} from favourites" title="Remove from favourites" aria-pressed="true"><span aria-hidden="true">♥</span>{% if show_favourite_text %}<span class="favourite-text">Saved</span>{% endif %}</button>
+    {% else %}
+        <button class="favourite-heart" type="submit" aria-label="Save {{ listing.title }} to favourites" title="Add to favourites" aria-pressed="false"><span aria-hidden="true">♡</span>{% if show_favourite_text %}<span class="favourite-text">Save record</span>{% endif %}</button>
+    {% endif %}
+</form>
+{% endif %}

@@ -1,27 +1,27 @@
 {% extends "base.html" %}
+{% load listing_filters %}
 
 {% block title %}Edit profile — Waxlist{% endblock %}
 
 {% block content %}
-<section class="form-card form-card--md">
+<section class="container workbench profile-workbench">
     <div class="eyebrow">Your account</div>
     <h1>Edit profile</h1>
     <p class="form-intro">Update the details other Waxlist collectors see on your profile.</p>
 
-    <form method="post" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data" class="workbench-form">
         {% csrf_token %}
         {% include "includes/form_errors.html" %}
 
-        <fieldset class="form-section">
-            <legend>Account</legend>
+        <div class="workbench-grid"><div class="workbench-main"><fieldset class="form-section">
+            <legend><span>01 / PRIVATE</span> Account</legend>
             {% if form.username %}{% include "includes/form_field.html" with field=form.username %}{% endif %}
             {% include "includes/form_field.html" with field=form.email %}
         </fieldset>
 
         <fieldset class="form-section">
-            <legend>About you</legend>
+            <legend><span>02 / PUBLIC</span> About you</legend>
             {% include "includes/form_field.html" with field=form.first_name %}
-            {% include "includes/form_field.html" with field=form.avatar %}
             {% include "includes/form_field.html" with field=form.bio %}
             <div class="field-row">
                 {% include "includes/form_field.html" with field=form.city %}
@@ -29,11 +29,11 @@
             </div>
         </fieldset>
 
-        <div class="form-actions">
+        </div><aside class="workbench-aside"><div class="avatar-preview">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="Current avatar">{% else %}<span class="initial-avatar">{{ user.username|initials }}</span>{% endif %}<strong>{{ user.username }}</strong></div><fieldset class="form-section"><legend><span>03 / PORTRAIT</span> Profile image</legend>{% include "includes/form_field.html" with field=form.avatar %}</fieldset><div class="workbench-note"><span class="eyebrow">YOUR ACCOUNT</span><p>Keep your account details up to date. Your email is shared with sellers when you send an inquiry.</p><a href="{% url 'accounts:password_change' %}">Change password ↗</a></div></aside></div><div class="form-actions workbench-actions">
             <button class="button" type="submit">Save changes</button>
             <a class="button button-secondary" href="{{ request.user.get_absolute_url }}">Cancel</a>
         </div>
     </form>
-    <p class="form-bottom"><a href="{% url 'accounts:password_change' %}">Change password</a></p>
+
 </section>
 {% endblock %}

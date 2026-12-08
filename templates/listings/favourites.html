@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}My favourites — Waxlist{% endblock %}
+{% block content %}
+<div class="container page favourites-page">
+    <header class="page-heading collection-heading"><div><div class="eyebrow">PERSONAL SHELF / SAVED RECORDS</div><h1>My favourites<span class="brand-dot">.</span></h1><p class="page-subtitle">The records you keep coming back to. Only active listings appear here.</p></div><a class="button" href="{% url 'listings:list' %}">Dig for more ↗</a></header>
+    {% if listings %}<div class="browse-results-heading"><h2>Saved records</h2><span>{{ paginator.count }} record{{ paginator.count|pluralize }}</span></div><div class="listing-grid">{% for listing in listings %}{% include "includes/listing_card.html" with show_seller=True %}{% endfor %}</div>{% include "includes/pagination.html" %}{% else %}<div class="empty-state"><span class="empty-icon" aria-hidden="true">♡</span><h2>Room for another record.</h2><p>Tap the heart on a record to save it to your favourites.</p><a class="button" href="{% url 'listings:list' %}">Explore the crates</a></div>{% endif %}
+</div>
+{% endblock %}

@@ -11,8 +11,8 @@
 <div class="container page">
     <header class="page-heading">
         <div>
-            <div class="eyebrow">The Waxlist marketplace</div>
-            <h1>Find your next record.</h1>
+            <div class="eyebrow">THE CRATES / MARKETPLACE</div>
+            <h1>Dig through the crates.</h1>
             <p class="page-subtitle">Browse records listed by the Waxlist community.</p>
         </div>
         {% if user.is_authenticated and user.is_seller %}
@@ -26,7 +26,7 @@
         <p class="browse-results-note" role="status">Filters could not be applied. Correct the highlighted fields to narrow your results.</p>
     {% endif %}
     <div class="browse-results-heading">
-        <h2>Records</h2>
+        <h2>Available records</h2>
         {% if paginator %}
             <span>{{ paginator.count }} record{{ paginator.count|pluralize }} found</span>
         {% endif %}

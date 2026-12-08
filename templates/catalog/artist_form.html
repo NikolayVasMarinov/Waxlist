@@ -3,17 +3,17 @@
 {% block title %}{% if artist %}Edit artist{% else %}Add an artist{% endif %} — Waxlist{% endblock %}
 
 {% block content %}
-<section class="form-card">
+<section class="container workbench artist-workbench">
     <div class="eyebrow">Waxlist catalogue</div>
     <h1>{% if artist %}Edit artist{% else %}Add an artist{% endif %}</h1>
     <p class="form-intro">Help collectors discover the people behind their favourite records.</p>
-    <form method="post">
+    <form method="post" class="workbench-form">
         {% csrf_token %}
         {% include "includes/form_errors.html" %}
-        {% include "includes/form_field.html" with field=form.name %}
+        <div class="workbench-grid"><div class="workbench-main"><fieldset class="form-section"><legend><span>01 / THE ARTIST</span> Catalogue information</legend>{% include "includes/form_field.html" with field=form.name %}
         {% include "includes/form_field.html" with field=form.country %}
         {% include "includes/form_field.html" with field=form.bio %}
-        <div class="form-actions">
+        </fieldset></div><aside class="workbench-aside artist-note"><div class="upload-disc" aria-hidden="true"><i></i></div><div class="workbench-note"><span class="eyebrow">CATALOGUE / A–Z</span><h2>Behind the sleeve.</h2><p>Use the artist's recognized name and a concise biography so other collectors can find the right records.</p><a href="{% url 'catalog:artist_list' %}">Browse the catalogue ↗</a></div></aside></div><div class="form-actions workbench-actions">
             <button class="button" type="submit">{% if artist %}Save changes{% else %}Add artist{% endif %}</button>
             {% if artist %}
                 <a class="button button-secondary" href="{{ artist.get_absolute_url }}">Cancel</a>

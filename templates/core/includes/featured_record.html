@@ -1,0 +1,29 @@
+{% load listing_filters %}
+<section class="home-spotlight" aria-labelledby="spotlight-heading">
+    <div class="container spotlight-wrap">
+        <div class="spotlight-art">
+            <div class="spotlight-art-frame">
+                <a class="spotlight-cover" href="{{ listing.get_absolute_url }}" aria-label="View {{ listing.title }}">
+                    <span class="spotlight-disc" aria-hidden="true"><i></i></span>
+                    {% if listing.cover %}<img src="{{ listing.cover.url }}" alt="{{ listing.title }} cover" loading="lazy" width="520" height="520">{% else %}<span class="spotlight-placeholder">◎<small>NO COVER AVAILABLE</small></span>{% endif %}
+                </a>
+                <span class="spotlight-sticker">ON THE<br><em>turntable.</em></span>
+            </div>
+            <div class="spotlight-art-meta"><span>WL / {{ listing.pk|stringformat:"04d" }}</span><span>{{ listing.release_year|release_decade }} / {{ listing.release_year|release_age }}</span></div>
+        </div>
+        <div class="spotlight-copy">
+            <div class="spotlight-kicker"><span>02 / RECORD IN THE SPOTLIGHT</span><span>✳</span></div>
+            <h2 id="spotlight-heading"><a href="{{ listing.get_absolute_url }}">{{ listing.title }}</a></h2>
+            <p class="spotlight-artist"><a href="{{ listing.artist.get_absolute_url }}">{{ listing.artist.name }}</a> · {{ listing.release_year }}{% if listing.label %} · {{ listing.label.name }}{% endif %}</p>
+            <div class="spotlight-genre">{% for genre in listing.genres.all %}<span>{{ genre.name }}</span>{% endfor %}</div>
+            <div class="spotlight-grades">
+                {% include "includes/condition_grade.html" with condition=listing.media_condition label="Media condition" display=listing.get_media_condition_display %}
+                {% include "includes/condition_grade.html" with condition=listing.sleeve_condition label="Sleeve condition" display=listing.get_sleeve_condition_display %}
+            </div>
+            {% if listing.description %}<p class="spotlight-description">{{ listing.description|truncatewords:30 }}</p>{% endif %}
+            <div class="spotlight-price-row"><strong>{{ listing.price|format_price }}</strong><span>♡ {{ listing.favourite_count }} save{{ listing.favourite_count|pluralize }}</span></div>
+            <div class="spotlight-actions"><a class="button" href="{{ listing.get_absolute_url }}">View this record ↗</a>{% include "includes/favourite_button.html" with show_favourite_text=True %}</div>
+            <div class="spotlight-seller">Listed by <a href="{{ listing.seller.get_absolute_url }}">{{ listing.seller.username }}</a></div>
+        </div>
+    </div>
+</section>

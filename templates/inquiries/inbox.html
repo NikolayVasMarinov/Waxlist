@@ -18,6 +18,7 @@
         <a class="button button-secondary" href="{% url 'listings:my_listings' %}">My listings</a>
     </header>
 
+    <nav class="mail-tabs" aria-label="Inquiry folders"><span aria-current="page">{% if request.resolver_match.view_name == 'inquiries:inbox' %}Received{% else %}Sent{% endif %}</span>{% if user.is_seller %}<a href="{% url 'inquiries:my_inquiries' %}">Sent inquiries ↗</a>{% endif %}</nav>
     {% if inquiries %}
         <ul class="inquiry-list">
             {% for inquiry in inquiries %}

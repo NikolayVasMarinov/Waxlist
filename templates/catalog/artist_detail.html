@@ -5,7 +5,7 @@
 {% block content %}
 <div class="container page">
     <a class="back-link" href="{% url 'catalog:artist_list' %}">← Back to artists</a>
-    <header class="page-heading">
+    <header class="page-heading artist-heading">
         <div>
             <div class="eyebrow">Artist · {{ artist.country }}</div>
             <h1>{{ artist.name }}</h1>
@@ -22,7 +22,7 @@
             </div>
         {% endif %}
     </header>
-    <section class="seller-panel" aria-labelledby="artist-about">
+    <section class="seller-panel artist-about" aria-labelledby="artist-about">
         <h2 id="artist-about">About the artist</h2>
         {% if artist.bio %}
             <p class="detail-description">{{ artist.bio }}</p>

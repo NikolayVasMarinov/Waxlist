@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Create an account — Waxlist{% endblock %}
 
 {% block content %}
-<section class="form-card">
+<div class="container auth-layout"><aside class="auth-art" style="--auth-image: url('{% static 'images/editorial/colour-pressings.webp' %}')"><span class="auth-issue">NEW MEMBER / SIDE A</span><div><h2>Find your people.</h2><p>Start as a collector and become a seller whenever you like.</p></div><span class="auth-credit">WAXLIST / COLLECTOR CULTURE</span></aside><section class="form-card auth-form">
     <div class="eyebrow">Join the community</div>
     <h1>Create your account.</h1>
     <p class="form-intro">Start your Waxlist journey as a collector. You can become a seller whenever you're ready.</p>
@@ -11,13 +12,13 @@
     <form method="post">
         {% csrf_token %}
         {% include "includes/form_errors.html" %}
-        {% include "includes/form_field.html" with field=form.username %}
-        {% include "includes/form_field.html" with field=form.email %}
+        <div class="field-row">{% include "includes/form_field.html" with field=form.username %}
+        {% include "includes/form_field.html" with field=form.email %}</div>
         {% include "includes/form_field.html" with field=form.password1 %}
         {% include "includes/form_field.html" with field=form.password2 %}
         <button class="button button-block" type="submit">Create account</button>
     </form>
 
     <p class="form-bottom">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
-</section>
+</section></div>
 {% endblock %}

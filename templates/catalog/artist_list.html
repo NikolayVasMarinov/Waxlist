@@ -15,14 +15,15 @@
         {% endif %}
     </header>
     {% if artists %}
-        <div class="listing-grid listing-grid--3">
+        <div class="artist-grid">
             {% for artist in artists %}
-                <a class="listing-card" href="{{ artist.get_absolute_url }}">
+                <a class="artist-card" href="{{ artist.get_absolute_url }}">
+                    <span class="artist-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
                     <div class="listing-content">
                         <div class="eyebrow">{{ artist.country }}</div>
                         <h2 class="listing-title">{{ artist.name }}</h2>
                         <p class="listing-artist">{{ artist.bio|default:"Explore this artist's records."|truncatewords:24 }}</p>
-                        <div class="listing-card-meta"><span class="listing-price">View artist →</span></div>
+                        <div class="listing-card-meta"><span class="artist-count">{{ artist.listings_count }} active record{{ artist.listings_count|pluralize }}</span><span class="card-arrow">↗</span></div>
                     </div>
                 </a>
             {% endfor %}

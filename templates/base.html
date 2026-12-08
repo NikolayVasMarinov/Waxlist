@@ -1,4 +1,4 @@
-{% load static inquiry_tag %}
+{% load static inquiry_tag listing_filters %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{% static 'css/forms.css' %}">
     <link rel="stylesheet" href="{% static 'css/listings.css' %}">
     {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/waxlist.css' %}">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -17,8 +18,8 @@
 <header class="site-header">
     <nav class="nav-wrap" aria-label="Main navigation">
         <a class="brand" href="{% url 'core:home' %}">
-            <span class="brand-mark" aria-hidden="true">W</span>
-            <span>waxlist</span>
+            <span class="brand-mark" aria-hidden="true"><i></i></span>
+            <span>waxlist<span class="brand-dot">.</span></span>
         </a>
 
         <div class="nav-links">
@@ -40,9 +41,10 @@
                     </form>
                 {% endif %}
 
+                <a class="nav-heart" href="{% url 'listings:favourites' %}" aria-label="My favourites" title="My favourites"><span aria-hidden="true">♡</span></a>
                 <details class="user-menu">
                     <summary>
-                        <span class="user-avatar{% if unread_count %} user-avatar--alert{% endif %}" aria-hidden="true">{{ user.username|first|upper }}</span>
+                        <span class="user-avatar{% if unread_count %} user-avatar--alert{% endif %}" aria-hidden="true">{{ user.username|initials }}</span>
                         <span class="user-name">{{ user.username }}</span>
                     </summary>
                     <div class="user-menu-panel">
@@ -58,7 +60,7 @@
                             <a href="{% url 'inquiries:inbox' %}">Inbox{% if unread_count %}<span class="nav-badge" aria-label="{{ unread_count }} unread">{{ unread_count }}</span>{% endif %}</a>
                         {% endif %}
                         <a href="{% url 'inquiries:my_inquiries' %}">My inquiries</a>
-                        {# TODO: add the Favourites link here once that URL exists #}
+                        <a href="{% url 'listings:favourites' %}">My favourites</a>
                         <form method="post" action="{% url 'accounts:logout' %}">
                             {% csrf_token %}
                             <button type="submit">Log out</button>
@@ -87,9 +89,10 @@
 
 <footer class="site-footer">
     <div class="footer-inner">
-        <a class="brand" href="{% url 'core:home' %}"><span class="brand-mark" aria-hidden="true">W</span><span>waxlist</span></a>
-        <span>A place for records worth keeping.</span>
-        <span>© {% now "Y" %} Waxlist</span>
+        <a class="brand" href="{% url 'core:home' %}"><span class="brand-mark" aria-hidden="true"><i></i></span><span>waxlist<span class="brand-dot">.</span></span></a>
+        <div class="footer-copy"><strong>Good music deserves another spin.</strong><span>Independent marketplace for record lovers.</span></div>
+        <div class="footer-links"><a href="{% url 'listings:list' %}">Browse</a><a href="{% url 'catalog:artist_list' %}">Catalogue</a><a href="{% url 'core:home' %}#how-it-works">How it works</a><a href="/api/">REST API</a>{% if user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}</div>
+        <span class="footer-edition">EST. 2026<br>© {% now "Y" %} Waxlist</span>
     </div>
 </footer>
 </body>

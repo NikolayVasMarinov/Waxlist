@@ -1,5 +1,5 @@
 from datetime import timedelta
-from unittest import TestCase
+from django.test import TestCase
 
 from django.contrib.sessions.models import Session
 from django.core import mail

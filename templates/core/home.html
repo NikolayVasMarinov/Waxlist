@@ -1,99 +1,104 @@
 {% extends "base.html" %}
-{% load static %}
-
+{% load static listing_filters %}
 {% block title %}Waxlist — Records worth keeping{% endblock %}
-
-{% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/home.css' %}">
-{% endblock %}
-
 {% block content %}
-<section class="hero">
-    <div class="container hero-grid">
-        <div>
-            <div class="eyebrow">The record collector's marketplace</div>
-            <h1>Find your next <em>favorite</em> side.</h1>
-            <p class="hero-copy">A home for the records you love, the ones you've been hunting for, and the collectors who know the difference.</p>
+<section class="wax-hero">
+    <div class="container hero-stage">
+        <div class="hero-editorial">
+            <div class="hero-kicker"><span class="on-air"></span> THE INDEPENDENT RECORD MARKETPLACE <span class="issue">VOL. 01 / 2026</span></div>
+            <h1>Good music.<br>Better on <em>wax.</em></h1>
+            <p>For crate diggers, careful curators and the records that never get old. Find your next favourite side, or pass one along.</p>
             <div class="hero-actions">
+                <a class="button" href="{% url 'listings:list' %}">Dig through the crates <span aria-hidden="true">↗</span></a>
                 {% if user.is_authenticated %}
-                    <a class="button" href="#how-it-works">Explore Waxlist <span aria-hidden="true">→</span></a>
-                    {% if not user.is_seller %}
-                        <form method="post" action="{% url 'accounts:become_seller' %}">
-                            {% csrf_token %}
-                            <button class="button button-secondary" type="submit">Start selling</button>
-                        </form>
-                    {% endif %}
-                {% else %}
-                    <a class="button" href="{% url 'accounts:register' %}">Join the community <span aria-hidden="true">→</span></a>
-                    <a class="button button-secondary" href="{% url 'accounts:login' %}">I have an account</a>
-                {% endif %}
+                    {% if user.is_seller %}<a class="button button-secondary" href="{% url 'listings:create' %}">List a record</a>{% else %}<form method="post" action="{% url 'accounts:become_seller' %}">{% csrf_token %}<button class="button button-secondary" type="submit">Start selling</button></form>{% endif %}
+                {% else %}<a class="button button-secondary" href="{% url 'accounts:register' %}">Join the community</a>{% endif %}
             </div>
-            <p class="hero-note">Built for crate diggers, careful curators, and curious listeners.</p>
+            <div class="hero-footnote"><span>33⅓ <small>RPM</small></span><i></i><span>All genres. All generations.</span></div>
         </div>
-        <div class="record-art" aria-label="Illustration of a vinyl record">
-            <div class="sun"></div>
-            <div class="record">
-                <span class="record-label">WAXLIST<br>EST. 2026</span>
-                <span class="record-hole"></span>
+        <div class="turntable-scene">
+            <div class="turntable-caption"><span>WAXLIST / HIGH FIDELITY</span><span>01 — A</span></div>
+            <div class="turntable" aria-hidden="true">
+                <div class="platter"><div class="hero-disc"><div class="disc-label"><span>WAXLIST</span><small>SIDE A · 33⅓</small><i></i><small>PLAY IT AGAIN</small></div></div></div>
+                <div class="arm-base"></div><div class="tonearm"><i></i><b></b></div><div class="deck-switch"></div><span class="deck-speed">33 / 45</span>
             </div>
-            <div class="sticker">PLAY IT. LOVE IT. PASS IT ON.</div>
+            <div class="deck-caption"><span>ANALOGUE SOUL. DIGITAL SHELF.</span><label class="deck-pause"><input type="checkbox" aria-label="Pause turntable animation"> Pause spin</label><span class="deck-live"><i></i> NOW SPINNING</span></div>
+            <div class="hero-stamp" aria-hidden="true">PLAY<br>IT<br><em>AGAIN.</em></div>
         </div>
     </div>
 </section>
-
-<div class="intro-strip">
-    <div class="container intro-strip-inner">
-        <span>Discover something rare</span>
-        <span>Connect with collectors</span>
-        <span>Give great records a new home</span>
+<div class="genre-band" aria-label="Explore music of every genre">
+    <div class="ticker-track" aria-hidden="true">
+        {% for copy in "12" %}<div class="ticker-copy"><span>JAZZ</span><b>✳</b><span>HIP HOP</span><b>✳</b><span>SOUL</span><b>✳</b><span>ROCK</span><b>✳</b><span>FUNK</span><b>✳</b><span>ELECTRONIC</span><b>✳</b><span>BLUES</span><b>✳</b><span>DISCOVER</span><b>✳</b></div>{% endfor %}
     </div>
+    <label class="ticker-control"><input type="checkbox" aria-label="Pause genre animation"> Pause</label>
 </div>
 
-<section class="section" id="how-it-works">
-    <div class="container">
-        <div class="section-heading">
-            <div class="eyebrow">A good place to start</div>
-            <h2>More than a marketplace. A shared record shelf.</h2>
-            <p>Whether you're building a collection or making room for someone else's next favourite, Waxlist brings the community together.</p>
+<section class="container home-records" id="new-arrivals" aria-labelledby="arrival-heading">
+    <div class="section-index"><span>01 / NEW ARRIVALS</span><span>THE LIVE CATALOGUE</span></div>
+    <div class="home-section-head">
+        <div><p class="home-label">SIDE A · FRESH FROM THE CRATES</p><h2 id="arrival-heading">Just <em>landed.</em></h2></div>
+        <a class="home-text-link" href="{% url 'listings:list' %}?sort=newest">All new arrivals <span aria-hidden="true">↗</span></a>
+    </div>
+    {% if latest_listings %}
+        <div class="home-record-crate" role="region" tabindex="0" aria-label="Recently listed records; scroll horizontally to explore">
+            {% for listing in latest_listings %}
+                {% include "includes/listing_card.html" with show_seller=True %}
+            {% endfor %}
         </div>
-        <div class="feature-grid">
-            <article class="feature">
-                <div class="feature-number">01 / DISCOVER</div>
-                <h3>Find records to love</h3>
-                <p>Explore music across genres, artists, labels, and the pressings that make each record special.</p>
-            </article>
-            <article class="feature">
-                <div class="feature-number">02 / COLLECT</div>
-                <h3>Keep your collection close</h3>
-                <p>Meet fellow collectors and keep an eye out for the records you've been searching for.</p>
-            </article>
-            <article class="feature">
-                <div class="feature-number">03 / SELL</div>
-                <h3>Pass a record along</h3>
-                <p>Ready to part with a record? Become a seller and give it the chance to be someone's new favourite.</p>
-            </article>
+        <div class="home-crate-note"><span>REAL RECORDS / REAL COLLECTORS</span>{% if latest_listings|length > 4 %}<span>Scroll to dig deeper →</span>{% endif %}</div>
+    {% else %}
+        <div class="home-empty-crate">
+            <div class="home-empty-disc" aria-hidden="true"><i></i></div>
+            <div><h3>The crate is waiting.</h3><p>No active listings just yet. The next great record might be yours.</p>
+                {% if user.is_authenticated and user.is_seller %}<a class="button" href="{% url 'listings:create' %}">List a record ↗</a>{% elif user.is_authenticated %}<form method="post" action="{% url 'accounts:become_seller' %}">{% csrf_token %}<button class="button" type="submit">Become a seller ↗</button></form>{% else %}<a class="button" href="{% url 'accounts:register' %}">Join Waxlist ↗</a>{% endif %}
+            </div>
         </div>
+    {% endif %}
+</section>
+{% if featured_listing %}
+    {% include "core/includes/featured_record.html" with listing=featured_listing %}
+{% elif featured_listings %}
+    {% include "core/includes/featured_record.html" with listing=featured_listings %}
+{% endif %}
+{% if popular_listings %}
+<section class="container home-popular" aria-labelledby="popular-heading">
+    <div class="section-index"><span>03 / COMMUNITY PICKS</span><span>RANKED BY SAVES</span></div>
+    <div class="home-section-head"><div><p class="home-label">SIDE B · THE COMMUNITY CHART</p><h2 id="popular-heading">In heavy <em>rotation.</em></h2></div><a class="home-text-link" href="{% url 'listings:list' %}?sort=favourite_count">Browse the chart <span aria-hidden="true">↗</span></a></div>
+    {% if not popular_listings.0.favourite_count %}<p class="chart-intro">The chart is just getting started. Save a record to help shape the community favourites.</p>{% else %}<p class="chart-intro">The records collectors have saved most, with the newest listings first when counts are tied.</p>{% endif %}
+    <ol class="home-chart">
+        {% for listing in popular_listings %}
+            <li class="home-chart-row">
+                <span class="chart-rank" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+                <a class="chart-cover" href="{{ listing.get_absolute_url }}" aria-label="View {{ listing.title }}">{% if listing.cover %}<img src="{{ listing.cover.url }}" alt="" loading="lazy" width="80" height="80">{% else %}<span aria-hidden="true">◎</span>{% endif %}</a>
+                <div class="chart-track"><a class="chart-title" href="{{ listing.get_absolute_url }}">{{ listing.title }}</a><span><a href="{{ listing.artist.get_absolute_url }}">{{ listing.artist.name }}</a> · {{ listing.release_year }}</span><span class="chart-grade condition-badge {{ listing.media_condition|condition_class }}">{{ listing.media_condition }}</span></div>
+                <div class="chart-numbers"><strong>{{ listing.price|format_price }}</strong><span>♡ {{ listing.favourite_count }} save{{ listing.favourite_count|pluralize }}</span></div>
+                <div class="chart-action">{% include "includes/favourite_button.html" %}<a class="chart-open" href="{{ listing.get_absolute_url }}" aria-label="Details for {{ listing.title }}">↗</a></div>
+            </li>
+        {% endfor %}
+    </ol>
+</section>
+{% endif %}
+<section class="container editorial-intro reveal" id="how-it-works">
+    <div class="section-index"><span>04 / THE CULTURE</span><span>THE PHOTO JOURNAL</span></div>
+    <div class="editorial-heading"><h2>Every record<br>has a <em>next side.</em></h2><p>Waxlist is a place to discover records, save the ones you want and connect directly with the people selling them. No checkout or middleman — just collectors and music.</p></div>
+    <div class="photo-crate" role="region" tabindex="0" aria-label="Scenes from record collecting; scroll horizontally to explore">
+        <figure><img src="{% static 'images/editorial/crate-digging.webp' %}" alt="A collector flipping through a crate of records" loading="lazy"><figcaption><span>01 / THE HUNT</span><strong>Dig a little deeper.</strong></figcaption></figure>
+        <figure><img src="{% static 'images/editorial/record-wall.webp' %}" alt="A wall of vinyl sleeves in a record shop" loading="lazy"><figcaption><span>02 / THE SHELF</span><strong>Find your sound.</strong></figcaption></figure>
+        <figure><img src="{% static 'images/editorial/collectors.webp' %}" alt="Two collectors holding record sleeves" loading="lazy"><figcaption><span>03 / THE PEOPLE</span><strong>Share the love.</strong></figcaption></figure>
+        <figure><img src="{% static 'images/editorial/crate-dividers.webp' %}" alt="Handwritten artist dividers in a vintage record shop" loading="lazy"><figcaption><span>04 / THE INDEX</span><strong>Find the unexpected.</strong></figcaption></figure>
+        <figure><img src="{% static 'images/editorial/record-shop.webp' %}" alt="Record shop shelves and bins" loading="lazy"><figcaption><span>05 / THE FIND</span><strong>One more for the shelf.</strong></figcaption></figure>
+    </div>
+    <div class="crate-caption"><span>COLLECTOR CULTURE / PHOTO JOURNAL</span><span>Scroll to explore →</span></div>
+    <div class="feature-grid wax-steps">
+        <article class="feature"><span class="feature-number">01 / DISCOVER</span><h3>Find your sound.</h3><p>Search by artist, label, genre, condition, year and price.</p><a href="{% url 'listings:list' %}">Browse records ↗</a></article>
+        <article class="feature"><span class="feature-number">02 / COLLECT</span><h3>Keep a wish list.</h3><p>Save favourite listings and get in touch with their sellers.</p><a href="{% if user.is_authenticated %}{% url 'listings:favourites' %}{% else %}{% url 'accounts:register' %}{% endif %}">Your favourites ↗</a></article>
+        <article class="feature"><span class="feature-number">03 / PASS IT ON</span><h3>Make room.</h3><p>List your records, grade them accurately and find their next home.</p>{% if user.is_authenticated and user.is_seller %}<a href="{% url 'listings:create' %}">List a record ↗</a>{% elif user.is_authenticated %}<form method="post" action="{% url 'accounts:become_seller' %}">{% csrf_token %}<button class="text-action" type="submit">Become a seller ↗</button></form>{% else %}<a href="{% url 'accounts:register' %}">Join Waxlist ↗</a>{% endif %}</article>
     </div>
 </section>
-
-<section class="container">
-    <div class="cta">
-        <div>
-            <h2>Your next great find is out there.</h2>
-            <p>Make yourself at home in the Waxlist community.</p>
-        </div>
-        {% if user.is_authenticated %}
-            {% if user.is_seller %}
-                <span class="button button-static">You're a seller</span>
-            {% else %}
-                <form method="post" action="{% url 'accounts:become_seller' %}">
-                    {% csrf_token %}
-                    <button class="button" type="submit">Become a seller</button>
-                </form>
-            {% endif %}
-        {% else %}
-            <a class="button" href="{% url 'accounts:register' %}">Create your account</a>
-        {% endif %}
-    </div>
-</section>
+<section class="listening-room reveal"><div class="container listening-grid">
+    <div class="photo-stack"><figure><img src="{% static 'images/editorial/record-spines.webp' %}" alt="Closely packed record spines on wooden shelves" loading="lazy"><figcaption>THE RECORD SHELF / 01</figcaption></figure><figure><img src="{% static 'images/editorial/listening-corner.webp' %}" alt="A quiet listening room with a record collection" loading="lazy"><figcaption>THE LISTENING ROOM / 02</figcaption></figure></div>
+    <div><span class="hero-kicker">SIDE B / THE COMMUNITY</span><h2>Music is<br>meant to <em>move.</em></h2><p>From first pressings to everyday favourites, a record is more than an object. Find the people and stories behind your next great listen.</p><a class="button" href="{% url 'catalog:artist_list' %}">Explore the artists ↗</a></div>
+</div></section>
+<section class="container home-end reveal"><span class="eyebrow">END OF SIDE A / FLIP TO CONTINUE</span><h2>There's always another<br>record to discover.</h2><a class="button" href="{% url 'listings:list' %}">Explore the marketplace ↗</a></section>
 {% endblock %}

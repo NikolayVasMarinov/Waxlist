@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load listing_filters %}
 
 {% block title %}My Listings — Waxlist{% endblock %}
 
@@ -45,7 +46,7 @@
     {% endwith %}
 
     {% if listings %}
-        <div class="listing-grid listing-grid--3">
+        <div class="inventory-list">
             {% for listing in listings %}
                 <article class="listing-card listing-card--managed">
 
@@ -65,13 +66,7 @@
                     <div class="listing-content">
 
                         <div class="listing-card-meta">
-                            {% if listing.status == "S" %}
-                                <span class="status-pill status-sold">Sold</span>
-                            {% elif listing.status == "H" %}
-                                <span class="status-pill status-hidden">Hidden</span>
-                            {% else %}
-                                <span class="status-pill">Active</span>
-                            {% endif %}
+                            <span class="status-pill {{ listing.status|status_class }}">{{ listing.get_status_display }}</span><span class="card-catalogue">WL / {{ listing.pk|stringformat:"04d" }}</span>
                         </div>
 
                         <h2 class="listing-title">
@@ -88,9 +83,10 @@
                         </p>
 
                         <div class="listing-price">
-                            {{ listing.price }}
+                            {{ listing.price|format_price }}
                         </div>
 
+                        <div class="inventory-grade"><span class="condition-badge {{ listing.media_condition|condition_class }}">Media {{ listing.media_condition }}</span> <span class="condition-badge {{ listing.sleeve_condition|condition_class }}">Sleeve {{ listing.sleeve_condition }}</span></div>
                         <div class="listing-actions">
                             <a class="button button-secondary"
                                href="{% url 'listings:edit' pk=listing.pk %}">

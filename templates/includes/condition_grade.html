@@ -1,0 +1,5 @@
+{% load listing_filters %}
+<div class="grade-block">
+    <span class="spec-label">{{ label }}</span><span class="condition-badge {{ condition|condition_class }}">{{ display }}</span>
+    <div class="grade-meter" role="img" aria-label="{{ condition|condition_score }} of 7 grade levels">{% with score=condition|condition_score %}{% for step in "1234567" %}<i{% if forloop.counter <= score %} class="filled"{% endif %}></i>{% endfor %}{% endwith %}</div>
+</div>

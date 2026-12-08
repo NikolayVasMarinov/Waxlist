@@ -10,8 +10,8 @@
 {% block content %}
 <div class="error-page">
     <section class="error-card">
-        <p class="error-code" aria-hidden="true">404</p>
-        <h1>This record isn't on the shelf.</h1>
+        <div class="skip-record" aria-hidden="true"><i></i><b>404</b></div><p class="eyebrow">SIDE NOT FOUND / 404</p>
+        <h1>Looks like the needle skipped.</h1>
         <p>The page you're looking for doesn't exist, or its owner has removed or hidden it. Check the address, or browse what's available.</p>
         <div class="error-actions">
             <a class="button" href="{% url 'listings:list' %}">Browse records</a>
